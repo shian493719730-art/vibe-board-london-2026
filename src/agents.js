@@ -159,10 +159,11 @@ export async function writeDiary(env, ctx = {}, { route, lang } = {}) {
 const STANCES = ['赞同', '补充', '反对', '提问'];
 export async function roundtableTurn(env, b = {}, { route, lang } = {}) {
   const role = AI_ROLES[b.role];
-  if (!role) throw new HttpError(400, `未知岗位：${b.role}`);
+  if (!Object.hasOwn(AI_ROLES,b.role)) throw new HttpError(400, `未知岗位：${b.role}`);
   const topic = String(b.topic || '').trim();
   if (!topic) throw new HttpError(400, '请先写下圆桌要讨论的问题。');
   const transcript = (b.transcript || []).slice(-16);
+  const participants = [...new Set((Array.isArray(b.participants) ? b.participants : []).filter(id => typeof id==='string' && Object.hasOwn(AI_ROLES,id) && id !== 'orchestrator'))];
   const messages = [
     {
       role: 'system',
@@ -173,7 +174,8 @@ export async function roundtableTurn(env, b = {}, { route, lang } = {}) {
         '- 如果前面已经有人发言，先点名回应其中一位：赞同、补充、反对或提问。不要重复别人说过的内容。',
         '- 有不同意见就直说，圆桌的价值在于不同视角。',
         '- 只依据给出的项目材料和讨论内容，不编造事实。',
-        '用简体中文。只输出一个 JSON 对象：{"stance":"赞同|补充|反对|提问","to":"你回应的岗位名，没有就留空","text":"你的发言"}',
+        `如需其他岗位接棒，在 next_role 写其岗位 ID，只能从 ${participants.join(', ') || '无'} 中选择；没有需要就留空。不要为了轮流说话而重复内容。`,
+        lang==='en'?'Write the contribution text and names in English. Return only JSON: {"stance":"赞同|补充|反对|提问","to":"role name you respond to, or empty","text":"your contribution in English","next_role":"a nominated role ID, or empty"}':'用简体中文。只输出一个 JSON 对象：{"stance":"赞同|补充|反对|提问","to":"你回应的岗位名，没有就留空","text":"你的发言","next_role":"建议接棒的岗位 ID 或空字符串"}',
       ].join('\n'),
     },
     {
@@ -191,6 +193,7 @@ export async function roundtableTurn(env, b = {}, { route, lang } = {}) {
     role: b.role, name: role.name,
     stance: STANCES.includes(d.stance) ? d.stance : '补充',
     to: String(d.to || '').slice(0, 20), text: String(d.text || '').trim().slice(0, 400) || '（没有发言）',
+    nextRole: participants.includes(d.next_role) && d.next_role !== b.role ? d.next_role : '',
     model: r.model, provider: r.provider, providerName: r.providerName, ms: r.ms,
   };
 }
@@ -204,7 +207,7 @@ export async function roundtableSummary(env, b = {}, { route, lang } = {}) {
       content: [
         '你是 Vibe Board 的「跨项目统筹」AI，主持这场 AI 圆桌。请客观总结大家的发言，不加入新观点，不偏袒任何一方。',
         '只输出一个 JSON 对象：{"consensus":["大家都同意的点"],"disagreements":["分歧，写清是谁和谁、分歧在哪"],"decision":"建议团队记录的一个决定，没有就留空","next_steps":[{"action":"下一步","owner":"岗位或真人"}]}',
-        '每项不超过 40 字，最多 4 条。用简体中文。',
+        lang==='en'?'Write all human-readable summary values in English, at most four items, each at most 40 words.':'每项不超过 40 字，最多 4 条。用简体中文。',
       ].join('\n'),
     },
     { role: 'user', content: `## 讨论主题\n${String(b.topic || '').slice(0, 1000)}\n\n## 全部发言\n${transcript.map((x) => `${x.name}（${x.stance || '发言'}）：${x.text}`).join('\n')}` },

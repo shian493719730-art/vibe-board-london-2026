@@ -8,6 +8,8 @@
 
 **Build your AI team:** drag a model piece from the canvas shelf into a project or onto a role. Search the complete text-model library; inspect dated protocol checks. Project bindings are saved with the board and support undo/redo. Automatic routing prefers verified connections and skips failed routes.
 
+**Right AI, right moment:** ask a question and let the roundtable match relevant roles. Adjust the roster, follow nominated speakers and use each project’s model bindings. Sign-in and model consent are checked before discussion begins.
+
 ### Tired of the same old chat box?
 
 Bring the brief, the people, the AI roles and the next handoff onto one shared board.

@@ -63,3 +63,7 @@ The partially passing entry is Yinzi's `claude-sonnet-5`: Chat passed; Anthropic
 Checked in Chrome on 2026-12-10 using an isolated fictional board: drag a Claude model onto the analyst, undo, redo, reload and retain the exact binding; search the full catalog and add a Gemini follow-up member; switch Chinese/English; inspect Chat pass and Anthropic failure separately. Pointer dragging is used for model pieces, with a click/select alternative. Dragging does not invoke a model.
 
 The Node test suite checks endpoint/credential/protocol scoping, failed-route exclusion, preference for verified routes, independent reviewer connections, exact project routes in generation context, JSON preservation, undo/redo, reviewer/history/injected-model mutation guards. These guards are unit checks; this update did not repeat the full multi-account Supabase acceptance or the 207 paid protocol calls.
+
+## Automatic roundtable speakers
+
+2026-12-10: bilingual topic matching, project-context weighting, manual adjustment, next-speaker nominations, round limits, exact project model routes, 401/403/429 stop behavior and exclusion of failed contributions from summaries have regression coverage. Chrome exercised English/Chinese setup, changing questions, manual override and a single sign-in prompt before any turn request. A fictional live check used two gateway model contributions plus a coordinator summary; the check includes a valid next-role handoff. Full Supabase multi-account acceptance was not repeated for this change.

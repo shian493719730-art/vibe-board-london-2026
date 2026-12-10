@@ -1,4 +1,4 @@
-import {modelBadge} from './model-badges.js';
+import {modelBadge,effectiveRoute} from './model-badges.js';
 import {wireModelDrop} from './model-team.js';
 // 让多 agent 协作看得见：画布底部是 AI 团队的席位，谁在干活、用哪个模型、卡在哪一目了然；
 // 某个岗位开工时，它的头像会飞到对应的项目卡上，边干活边说自己在做哪一步，完成后飞回席位。
@@ -22,8 +22,8 @@ export const STEPS = {
 export const ROLE_COLOR = { analyst: '#ff795c', planner: '#6ecbff', maker: '#ff80c9', coordinator: '#b8ec49', reviewer: '#45dbc8', archivist: '#ffd25b', orchestrator: '#ac8bff' };
 
 const short = (id) => (S.modelProviders?.find(p=>p.id===id)?.name || PROVIDERS.find((p) => p.id === id)?.name || id || '').split(/\s/)[0];
-export function modelOf(role) {
-  const r = routeFor(role) || S.assignment?.[role];
+export function modelOf(role,project) {
+  const r = effectiveRoute(role,project);
   if (!r) return S.demo ? '演示模拟' : '';
   return `${short(r.provider)} · ${String(r.model).replace(/^(claude-|gpt-|gemini-|models\/)/, '').slice(0, 16)}`;
 }
