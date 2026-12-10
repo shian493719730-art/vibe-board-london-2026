@@ -281,7 +281,7 @@ async function switchBoard(id) {
   }
   renderBanner();
   applySettings();
-  if (!S.demo) api.models().then((d) => { S.assignment = d.assignment; S.modelProviders=d.providers; renderAgents(); }).catch(() => {});
+  if (!S.demo) api.models().then((d) => { S.assignment = d.assignment; S.modelProviders=d.providers; renderBoard(); requestAnimationFrame(fit); }).catch(() => {});
   go('board');
   requestAnimationFrame(() => requestAnimationFrame(fit));
 }
@@ -624,6 +624,7 @@ async function start() {
   on((reason) => {
     if (reason === 'presence') renderTop();
     if (reason === 'agents' && S.view === 'board') renderAgents();
+    if (reason === 'models' && S.view === 'board') renderBoard();
     if (reason === 'cursors') renderCursors();
     if (reason === 'follow') applyViewport();
     if (reason === 'doc') applySettings();

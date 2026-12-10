@@ -4,6 +4,8 @@ import { S, on, commit, item, canEdit, linksFrom, handoffsTo, handoffsFrom } fro
 import { runAgent, retry, setOutputStatus, renderData, receivedFor } from './work.js';
 import { roleBadge, STATUS_TIPS, markSeen } from './board.js';
 import { timelinePane, openRetro } from './journal.js';
+import {effectiveRoute} from './model-badges.js';
+import {mt,openModelLibrary,verificationPill} from './model-team.js';
 import { modelLabel } from './models.js';
 import { t } from './i18n.js';
 import { discussionList, discussionComposer } from './views.js';
@@ -163,8 +165,9 @@ function membersPane(p, edit) {
   return h('div', {},
     h('ul.members', {}, list.map((m) => {
       const def = m.kind === 'ai' ? AI_ROLES[m.role] : HUMAN_ROLES[m.role];
-      return h('li', {}, roleBadge(m, 16), h('div', {}, h('div.member-name', {}, m.name), h('div.muted.small', {}, `${m.kind === 'ai' ? 'AI' : '真人'}　${def?.name || m.role}${m.kind === 'ai' ? `　${t(def?.duty || '')}` : ''}`)),
-        edit ? h('button.icon-btn', { type: 'button', 'aria-label': `移除 ${m.name}`, tip: '从项目成员里移除（不影响团队权限）', onclick: () => commit(() => { const x = item(p.id); x.members = x.members.filter((y) => y.id !== m.id); }) }, icon('close', 15)) : null);
+      return h('li', {}, roleBadge(m, 16,p), h('div', {}, h('div.member-name', {}, m.name), h('div.muted.small', {}, `${m.kind === 'ai' ? 'AI' : '真人'}　${def?.name || m.role}${m.kind === 'ai' ? `　${t(def?.duty || '')}` : ''}`)),
+        m.kind==='ai'?h('div.member-model',{},h('span.mono',{'data-user-content':'1'},effectiveRoute(m.role,p)?.model||mt('Automatic','自动')),verificationPill(effectiveRoute(m.role,p)),edit?h('button.btn.sm',{type:'button',onclick:e=>openModelLibrary(e.currentTarget,{projectId:p.id,role:m.role})},mt('Change model','更换模型')):null):null,
+        edit ? h('button.icon-btn', { type: 'button', 'aria-label': `移除 ${m.name}`, tip: '从项目成员里移除（不影响团队权限）', onclick: () => commit(() => { const x = item(p.id); x.members = x.members.filter((y) => y.id !== m.id); if(m.kind==='ai'&&!x.members.some(y=>y.kind==='ai'&&y.role===m.role)&&x.modelRoutes)delete x.modelRoutes[m.role]; }) }, icon('close', 15)) : null);
     })),
     edit ? h('div.inline-form', {}, kind, role, name, h('button.btn.sm', {
       type: 'button', tip: '把这个成员加到项目里',

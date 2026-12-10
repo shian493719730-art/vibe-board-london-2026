@@ -34,7 +34,7 @@ export const TASKS = {
   prompt: { tiers: ['balanced', 'strong', 'fast'], why: 'Prompt 优化要理解意图和方法，用均衡的模型' },
 };
 
-const EXCLUDE = /embed|embedding|tts|whisper|audio|transcri|speech|dall-e|image|imagen|vision-preview|moderation|rerank|realtime|search-preview|computer-use|ocr|guard|sora|veo|aqa|bge|clip|davinci|babbage|text-similarity|instruct$|-edit|lyria|tts|asr|paraformer|cosyvoice|wanx/i;
+const EXCLUDE = /embed|embedding|tts|whisper|audio|transcri|speech|dall-e|image|imagine|banana|seedream|seedance|kling|flux|midjourney|stable-diffusion|vision-preview|moderation|rerank|realtime|search-preview|computer-use|ocr|guard|sora|veo|aqa|bge|clip|davinci|babbage|text-similarity|instruct$|-edit|lyria|tts|asr|paraformer|cosyvoice|wanx/i;
 const STRONG = /opus|ultra|reasoner|thinking|-r1|\br1\b|o1(?!-mini)|o3(?!-mini)|o4(?!-mini)|gpt-([5-9]|[1-9]\d)(?!.*(mini|nano))|gpt-4\.5|sonnet|-pro\b|-pro-|pro-preview|grok-[3-9](?!.*(mini|fast))|qwen3?-max|glm-[4-9]\.?[5-9]?(?!.*(air|flash|x))|kimi-k2|large|405b|235b|671b|deepseek-v[3-9]/i;
 const FAST_WORDS = new Set(['mini', 'nano', 'flash', 'haiku', 'lite', 'small', 'tiny', 'turbo', 'instant', 'fast', 'air', 'speed', 'ministral', 'micro']);
 // 按词判断，避免把 gemini 里的 “mini” 当成小模型
@@ -67,6 +67,9 @@ export function rank(models, preferred) {
 
 // 根据检测到的模型自动分配：models = [{provider, id, tier, preferred}]
 export function autoAssign(models, providerOrder = PROVIDERS.map((p) => p.id)) {
+  models = models.filter(m => m.textOutput !== false && m.verification?.state !== 'failed');
+  const verified = models.filter(m => m.verification?.state === 'passed');
+  if (verified.length) models = verified;
   const out = {};
   const byTier = (tier, filter = () => true) => {
     const pool = models.filter((m) => m.tier === tier && filter(m));

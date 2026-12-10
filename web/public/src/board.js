@@ -1,4 +1,5 @@
 import {modelBadge} from './model-badges.js';
+import {renderModelShelf,projectTeam,wireModelDrop} from './model-team.js';
 import { h, icon, clear, fmtBytes, toast, menu } from './ui.js';
 import { AI_ROLES, HUMAN_ROLES, STAGE_BY_ID, STATUS } from '../../shared/roles.js';
 import {
@@ -14,7 +15,7 @@ import { renderDock, renderSprites } from './agents-ui.js';
 import { t } from './i18n.js';
 
 let wrap, world, svg, marqueeEl, linkPop, toolbarEl, zoomLabel, fileInput, emptyEl, scopeHint, inkSvg, cursorLayer, penPanel, cornerEl, dockEl, agentLayer;
-let cb = {};
+let cb = {}, modelShelf;
 const sizes = new Map();
 let mode = null; // 当前手势
 const pointers = new Map();
@@ -45,11 +46,11 @@ export const STATUS_TIPS = {
   failed: '失败：上次生成没有成功，双击进入项目房间查看原因并重试',
 };
 
-export function roleBadge(member, size = 16) {
+export function roleBadge(member, size = 16, project) {
   const ai = member.kind === 'ai';
   const def = ai ? AI_ROLES[member.role] : HUMAN_ROLES[member.role];
   const tip = ai ? `${member.name}（AI 岗位）：${t(def?.duty || '')}` : `${member.name}（真人，${def?.name || member.role}）`;
-  return h(`span.badge.${ai ? 'ai' : 'human'}`, { tip, ...(ai?{'data-vb-role':member.role}:{}) }, icon(def?.icon || 'person', size), ai?modelBadge(member.role):null);
+  return h(`span.badge.${ai ? 'ai' : 'human'}`, { tip, ...(ai?{'data-vb-role':member.role}:{}) }, icon(def?.icon || 'person', size), ai?modelBadge(member.role,project):null);
 }
 
 export function mountBoard(container, callbacks) {
@@ -72,8 +73,9 @@ export function mountBoard(container, callbacks) {
   cornerEl = h('div.canvas-corner');
   dockEl = h('div.agent-dock', { role: 'toolbar', 'aria-label': 'AI 团队' });
   agentLayer = h('div.agents');
+  modelShelf = h('div.model-shelf', {role:'toolbar','aria-label':'Model pieces'});
   world.append(inkSvg, agentLayer, cursorLayer);
-  wrap = h('div.canvas', { tabindex: 0, 'aria-label': '画板' }, world, marqueeEl, linkPop, toolbarEl, penPanel, emptyEl, scopeHint, cornerEl, dockEl, fileInput);
+  wrap = h('div.canvas', { tabindex: 0, 'aria-label': '画板' }, world, marqueeEl, linkPop, toolbarEl, penPanel, emptyEl, scopeHint, cornerEl, dockEl, modelShelf, fileInput);
   wrap.addEventListener('contextmenu', onContext);
   S.fx = { stamp: stampItem, baton: animateBaton };
   S.centerWorld = centerWorld;
@@ -138,22 +140,23 @@ function renderItem(it) {
     const rec = handoffsTo(it.id).length;
     const scoped = S.hubScope.includes(it.id);
     const passed = it.stage === 'accept' && (it.outputs || []).some((o) => o.status === 'confirmed' && o.role === 'reviewer' && /^通过/.test(o.data?.conclusion || ''));
-    return h(`div.item.project.stage-${it.stage}.ps-${st}${sel ? '.sel' : ''}${scoped ? '.scoped' : ''}${diffClass(it)}${dimClass(it)}`, { ...base, tabindex: 0, 'aria-label': `项目 ${it.title}，${STATUS[st].name}` },
+    return wireModelDrop(h(`div.item.project.stage-${it.stage}.ps-${st}${sel ? '.sel' : ''}${scoped ? '.scoped' : ''}${diffClass(it)}${dimClass(it)}`, { ...base, tabindex: 0, 'aria-label': `项目 ${it.title}，${STATUS[st].name}` },
       scoped ? h('span.scope-tag', { tip: '这张卡在统筹 AI 的关注范围内。在统筹聊天框里可以清除范围' }, '统筹范围') : null,
       cardTools(it, st),
       stickerRow(it),
       commentPin(it),
       passed ? h('span.seal', { tip: '独立验收给出了“通过”，并且已经确认' }, '验收通过') : null,
       h('div.card-head', {},
-        h('span.badge.ai', { 'data-vb-role': it.ownerRole, tip: role ? `负责岗位：${role.name}。${role.duty}` : '还没有指定负责岗位' }, icon(role?.icon || 'project', 15), modelBadge(it.ownerRole)),
+        h('span.badge.ai', { 'data-vb-role': it.ownerRole, tip: role ? `负责岗位：${role.name}。${role.duty}` : '还没有指定负责岗位' }, icon(role?.icon || 'project', 15), modelBadge(it.ownerRole,it)),
         h('span.card-role', { tip: role ? `负责岗位：${role.name}，产出${role.kind}` : '还没有指定负责岗位' }, role ? `${role.name}` : '未指定岗位'),
         h(`span.pill.st-${st}`, { tip: STATUS_TIPS[st] }, st === 'generating' ? h('i.spinner') : null, STATUS[st].name)),
       h('div.card-title', { 'data-user-content':'1', tip: '双击进入项目房间，查看成员、对话、成果和交接记录' }, it.title || '未命名项目'),
       h('div.card-foot', {},
         h('span.stage-chip', { tip: stage ? `所处阶段：${stage.name}，这一段主要产出${stage.product}` : '还没有设置阶段' }, stage?.name || '未设阶段'),
         h('span.card-counts', { tip: '成果：未被退回的成果数；收到：上游交接过来的次数；附件：项目里的文件数' }, `成果 ${outs}`, rec ? `　收到 ${rec}` : '', (it.attachments || []).length ? `　附件 ${it.attachments.length}` : '')),
-      h('div.card-members', {}, (it.members || []).slice(0, 6).map((m) => roleBadge(m, 13))),
-      canEdit() ? h('span.handle', { tip: '按住这个小圆点拖到另一张卡片上，建立交接连线' }) : null);
+      h('div.card-members', {}, (it.members || []).filter(m=>m.kind!=='ai').slice(0,6).map(m=>roleBadge(m,13,it))),
+      projectTeam(it),
+      canEdit() ? h('span.handle', { tip: '按住这个小圆点拖到另一张卡片上，建立交接连线' }) : null),{projectId:it.id});
   }
   if (it.type === 'hub') {
     const ps = S.doc.items.filter((x) => x.type === 'project');
@@ -191,6 +194,7 @@ function renderItem(it) {
 // AI 团队席位和画布上的 agent 小人
 export function renderAgents() {
   if (!dockEl) return;
+  renderModelShelf(modelShelf);
   renderDock(dockEl, { onRoundtable: cb.openRoundtable });
   renderSprites(agentLayer, (role) => {
     const a = dockEl.querySelector(`.agent[data-role="${role}"]`);
@@ -630,12 +634,13 @@ export function fit() {
   // 右侧侧栏打开时，只用侧栏左边的区域来适配
   const r = { width: full.width - (S.drawer && full.width > 860 ? 420 : 0), height: full.height };
   const pad = 90;
-  const k = Math.min(1.2, Math.max(0.3, Math.min((r.width - pad * 2) / (x2 - x1), (r.height - pad * 2) / (y2 - y1))));
+  const topPad = Math.max(pad, modelShelf?.offsetHeight + 28 || pad);
+  const k = Math.min(1.2, Math.max(0.3, Math.min((r.width - pad * 2) / (x2 - x1), (r.height - topPad - pad) / (y2 - y1))));
   if (r.width < 700 && k < 0.62) {
     // 手机上整体缩得太小时，改为从左上角开始、保持可读的比例，用手指平移查看其余部分
     S.vp = { k: 0.62, x: 16 - x1 * 0.62, y: 20 - y1 * 0.62 };
   } else {
-    S.vp = { k, x: (r.width - (x2 - x1) * k) / 2 - x1 * k + 24, y: (r.height - (y2 - y1) * k) / 2 - y1 * k };
+    S.vp = { k, x: (r.width - (x2 - x1) * k) / 2 - x1 * k + 24, y: topPad+(r.height-topPad-pad-(y2-y1)*k)/2-y1*k };
   }
   applyViewport();
 }
@@ -646,7 +651,7 @@ export function centerWorld() { const r = rect(); return screenToWorld(r.left + 
 function itemAt(target) { return target.closest?.('.item'); }
 
 function onDown(e) {
-  if (e.target.closest('.toolbar, .link-pop, .empty-board, .pen-panel, .canvas-corner, .card-tools, .sticker, .comment-pin, .agent-dock')) return;
+  if (e.target.closest('.toolbar, .link-pop, .empty-board, .pen-panel, .canvas-corner, .card-tools, .sticker, .comment-pin, .agent-dock, .model-shelf, .project-team-frame')) return;
   wrap.focus({ preventScroll: true });
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (pointers.size === 2) { startPinch(); return; }

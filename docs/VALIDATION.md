@@ -57,3 +57,9 @@ The partially passing entry is Yinzi's `claude-sonnet-5`: Chat passed; Anthropic
 当前 Supabase 核心链路与虚构 AI 接力流程已有实际证据；目录中的全部文字候选模型也已逐项核对。协议层面 109 项通过、94 项 HTTP 错误、4 项超时，没有待执行项。请按模型、网关和协议分别看结果，不能把「在目录里」或「发过请求」当成「可用」。
 
 这份记录区分了已实测、失败与尚未测的能力，避免把预览版宣传成已经覆盖所有高级能力的正式服务。
+
+## Model pieces and routing update
+
+Checked in Chrome on 2026-12-10 using an isolated fictional board: drag a Claude model onto the analyst, undo, redo, reload and retain the exact binding; search the full catalog and add a Gemini follow-up member; switch Chinese/English; inspect Chat pass and Anthropic failure separately. Pointer dragging is used for model pieces, with a click/select alternative. Dragging does not invoke a model.
+
+The Node test suite checks endpoint/credential/protocol scoping, failed-route exclusion, preference for verified routes, independent reviewer connections, exact project routes in generation context, JSON preservation, undo/redo, reviewer/history/injected-model mutation guards. These guards are unit checks; this update did not repeat the full multi-account Supabase acceptance or the 207 paid protocol calls.

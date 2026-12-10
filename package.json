@@ -5,7 +5,8 @@
   "scripts": {
     "build": "node build.mjs",
     "start": "node --env-file-if-exists=.env scripts/serve.mjs",
-    "check": "node --env-file-if-exists=.env scripts/check-local.mjs"
+    "check": "node --env-file-if-exists=.env scripts/check-local.mjs",
+    "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.0"

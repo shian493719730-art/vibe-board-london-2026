@@ -1,4 +1,5 @@
 import {modelBadge} from './model-badges.js';
+import {wireModelDrop} from './model-team.js';
 // 让多 agent 协作看得见：画布底部是 AI 团队的席位，谁在干活、用哪个模型、卡在哪一目了然；
 // 某个岗位开工时，它的头像会飞到对应的项目卡上，边干活边说自己在做哪一步，完成后飞回席位。
 import { h, icon, clear, popover, fmtTime } from './ui.js';
@@ -70,11 +71,11 @@ export function renderDock(dock, { onRoundtable } = {}) {
       const { st, pids } = stateOf(role);
       const m = modelOf(role);
       const where = pids.map((id) => item(id)?.title).filter(Boolean).slice(0, 2).join('、');
-      return h(`button.agent.a-${st}`, {
+      return wireModelDrop(h(`button.agent.a-${st}`, {
         type: 'button', 'data-role': role, style: { '--rc': ROLE_COLOR[role] }, 'aria-label': r.name,
         tip: `${r.name}${m ? `（${m}）` : ''}：${ST_TEXT[st]}${where ? `，${where}` : ''}。${t(r.duty)} 点击查看它最近做了什么`,
         onclick: (e) => agentCard(e.currentTarget, role),
-      }, h('span.agent-face', {}, icon(r.icon, 17), modelBadge(role)), h('span.agent-name', {}, r.name), m ? h('span.agent-model', {}, m) : null);
+      }, h('span.agent-face', {}, icon(r.icon, 17), modelBadge(role)), h('span.agent-name', {}, r.name), m ? h('span.agent-model', {}, m) : null),{role});
     }),
     onRoundtable ? h('button.btn.sm.dock-rt', { type: 'button', tip: '开一场 AI 圆桌：几个岗位各用自己的模型，围绕一个问题轮流发言、互相回应，最后由统筹总结', onclick: () => onRoundtable() }, icon('team', 14), '圆桌') : null);
 }
