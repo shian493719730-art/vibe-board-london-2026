@@ -1,0 +1,23 @@
+name: Report a bug
+description: A reproducible problem with a board, handoff, model or team journey.
+labels: []
+body:
+  - type: textarea
+    id: expected
+    attributes:
+      label: What were you trying to do?
+      description: Describe the user journey and expected result using fictional material.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps and actual result
+      description: Include UI language, browser, local/cloud mode and role. Remove credentials and private content.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Sanitized evidence
+      description: Screenshots or short errors help. Never include keys, tokens or private board contents.

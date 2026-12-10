@@ -1,0 +1,11 @@
+Vibe Board
+Application source is distributed under the license in LICENSE (AGPL-3.0).
+
+Third-party components retain their respective licenses:
+- supabase-js: MIT — https://github.com/supabase/supabase-js
+- Three.js: MIT — https://github.com/mrdoob/three.js
+- Vanta.js: MIT — https://github.com/tengbao/vanta
+- esbuild (build tool): MIT — https://github.com/evanw/esbuild
+
+The skill catalog retains source and license metadata for the open-source
+guides it references. Consult each linked guide's source and license.

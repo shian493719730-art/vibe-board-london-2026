@@ -1,0 +1,11 @@
+[
+  {
+    "id": "my-openai",
+    "name": "My OpenAI connection",
+    "protocol": "responses",
+    "baseUrl": "https://api.openai.com/v1",
+    "defaultModel": "YOUR_ACCESSIBLE_MODEL_ID",
+    "models": ["YOUR_ACCESSIBLE_MODEL_ID"],
+    "modelInfo": {}
+  }
+]

@@ -3,12 +3,19 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node build.mjs"
+    "build": "node build.mjs",
+    "start": "node --env-file-if-exists=.env scripts/serve.mjs",
+    "check": "node --env-file-if-exists=.env scripts/check-local.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.0"
   },
   "devDependencies": {
     "esbuild": "0.28.2"
+  },
+  "description": "AI-native office collaboration for human and AI teams on a shared canvas",
+  "license": "AGPL-3.0",
+  "engines": {
+    "node": ">=24"
   }
 }

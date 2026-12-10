@@ -1,0 +1,17 @@
+name: Suggest an improvement
+description: Help a person or AI role take the next step with less friction.
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Where does the handoff get stuck?
+      description: Describe a concrete team situation and who needs what next.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What should be easier?
+      description: Describe the observable outcome. A fictional example is welcome.
+    validations:
+      required: true
