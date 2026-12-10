@@ -8,9 +8,9 @@ const KEY = 'relay:lang';
 
 function initial() {
   try { const v = JSON.parse(localStorage.getItem(KEY)); if (v === 'zh' || v === 'en') return v; } catch { /* 忽略 */ }
-  return /^zh/i.test(navigator.language || '') ? 'zh' : 'en';
+  return 'en';
 }
-let lang = typeof window === 'undefined' ? 'zh' : initial();
+let lang = typeof window === 'undefined' ? 'en' : initial();
 export const getLang = () => lang;
 export function setLang(v) {
   lang = v === 'en' ? 'en' : 'zh';

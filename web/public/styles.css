@@ -886,3 +886,5 @@ table.matrix td.mine { background: var(--baton-tint); }
 @media(prefers-reduced-motion:reduce){.vb-flow-waves{display:none}}
 
 .agent-dock .agent{min-width:90px;max-width:120px}.agent-dock .agent-model{display:block;max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.agent-dock{max-width:calc(100% - 190px);overflow-x:auto}.agent-dock .agent-name{white-space:nowrap}
+
+.agent-dock .agent{box-sizing:border-box;flex:0 0 110px;width:110px;min-width:110px;max-width:110px}.agent-dock .agent-model{width:100%;max-width:100%;min-width:0}.agent.a-idle .agent-face{opacity:.85}

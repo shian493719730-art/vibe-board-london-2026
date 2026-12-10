@@ -1,6 +1,6 @@
 import data from './skills-data.json';
 import {parseFrontmatter,searchSkills} from '../shared/logic.js';
-const local=Object.entries(data.bodies).map(([id,text])=>{const {meta}=parseFrontmatter(text);return {id,name:meta.name,title:meta.title||meta.name,description:meta.description||'',sourceId:'relay-local',license:'MIT',tags:(meta.tags||'').split(/[,，]\s*/)}});
-export function catalog(){return {...data.catalog,skills:[...local,...data.catalog.skills.filter(s=>s.sourceId!=='relay-local')]}}
-export function search({q='',goal='',limit=40}={}){return searchSkills(catalog().skills,{q,goal,limit})}
+const local=Object.entries(data.bodies).map(([id,text])=>{const {meta}=parseFrontmatter(text);return {id,name:meta.name,title:meta.title||meta.name,description:meta.description||'',titleEn:meta.title_en||'',descriptionEn:meta.description_en||'',path:'skills/local/'+id.split('/').pop()+'.md',sourceId:'relay-local',license:'MIT',tags:(meta.tags||'').split(/[,，]\s*/)}});
+export function catalog(){return {...data.catalog,sources:data.sources||[],skills:[...local,...data.catalog.skills.filter(s=>s.sourceId!=='relay-local')]}}
+export function search({q='',goal='',limit=40}={}){return searchSkills(catalog().skills,q,goal,limit)}
 export async function body(id){const skill=catalog().skills.find(s=>s.id===id);if(!skill)throw Error('指南不存在');let text=data.bodies[id];if(!text){const url=skill.raw||skill.url?.replace('https://github.com/','https://raw.githubusercontent.com/').replace('/blob/','/');if(!url?.startsWith('https://raw.githubusercontent.com/'))throw Error('此指南请从开源链接查看');const r=await fetch(url);if(!r.ok)throw Error('指南来源暂不可用');text=await r.text()}const bytes=new TextEncoder().encode(text);const sha256=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(x=>x.toString(16).padStart(2,'0')).join('');return {skill,text,bytes:bytes.length,sha256,from:'guide body'}}

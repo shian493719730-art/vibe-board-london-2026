@@ -1,7 +1,8 @@
 import { h, icon, modal, toast, fmtTime, fmtBytes, clear } from './ui.js';
 import { AI_ROLES } from '../../shared/roles.js';
 import { S, emit, item, canEdit } from './store.js';
-import { receivedFor } from './work.js';
+import { t } from './i18n.js';
+import { receivedFor, renderData } from './work.js';
 
 export function openHandoff(linkId) {
   const l = S.doc.links.find((x) => x.id === linkId);
@@ -22,7 +23,7 @@ export function openHandoff(linkId) {
   const atts = [...(A.attachments || []), ...receivedFor(A.id).flatMap((r) => r.attachments)];
   const prevSummary = own.map((o) => o.data?.summary).filter(Boolean).slice(-2).join('；');
 
-  const summary = h('textarea.textarea', { rows: 4, maxlength: 1200, value: prevSummary ? `${prevSummary}。请「${B.title}」接手。` : '', placeholder: '交了什么、依据什么、下游第一步做什么、要注意什么', tip: '交接摘要：下游真人和 AI 第一眼看到的说明，建议 200 字以内' });
+  const summary = h('textarea.textarea', { rows: 4, maxlength: 1200, value: prevSummary ? t(`${prevSummary}。请「${B.title}」接手。`) : '', placeholder: '交了什么、依据什么、下游第一步做什么、要注意什么', tip: '交接摘要：下游真人和 AI 第一眼看到的说明，建议 200 字以内' });
   const outBoxes = candidates.map((c) => h('label.check.block', { tip: c.o.via ? '上游收到的任务单，默认继续往下传，让验收员能对照原任务单' : '勾选后，这份已确认的成果会随交接传给下游' }, h('input', { type: 'checkbox', checked: c.checked, value: c.key }),
     h('span', {}, h('strong', {}, `${c.o.kind}：${c.o.data?.title || ''}`), h('span.muted.small', {}, `　${c.note}`))));
   const attBoxes = atts.map((a) => h('label.check.block', { tip: '勾选后，下游能看到并打开这个附件' }, h('input', { type: 'checkbox', checked: true, value: a.id }), h('span', {}, a.name, h('span.muted.small', {}, `　${fmtBytes(a.size)}`))));
@@ -36,6 +37,12 @@ export function openHandoff(linkId) {
       h('strong', {}, `预览：「${B.title}」会收到`),
       h('p.pre.preview-summary', {}, summary.value.trim() || '（没有摘要）'),
       h('div.chips', {}, outs.map((c) => h('span.chip', {}, `${c.o.kind}：${c.o.data?.title || ''}`)), files.map((a) => h('span.chip.file', {}, icon('attach', 12), a.name))),
+      outs.map((c) => h('details', {}, h('summary', {}, `${c.o.kind}：${c.o.data?.title || ''}`),
+        h('p.pre', { 'data-user-content': true }, c.o.data?.summary || ''), renderData(c.o.data))),
+      files.map((a) => h('button.btn.sm', { type: 'button', onclick: async () => {
+        try { const { openAttachment } = await import('./room.js'); await openAttachment(a); }
+        catch (e) { toast(e.message, 'error'); }
+      } }, icon('attach', 12), a.name)),
       h('p.muted.small', {}, `共 ${nOut} 份成果、${files.length} 个附件。确认后记录不可修改，下游 AI 岗位只读取这里确认的材料。`),
       B.stage === 'accept' && !hasSheet ? h('p.warn-text', {}, '下游是验收阶段，但没有勾选任务单。独立验收需要对照原任务单。') : null,
       !nOut && !summary.value.trim() ? h('p.warn-text', {}, '摘要和成果都是空的，下游拿不到可用的材料。') : null);

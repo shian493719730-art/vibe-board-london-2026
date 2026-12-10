@@ -243,8 +243,8 @@ export function libraryView() {
       }) : h('p.empty', {}, '没有匹配的条目，换个关键词试试。'));
     } catch (e) { clear(list, h('div.alert.bad', {}, e.message)); }
   };
-  let t;
-  q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(load, 250); });
+  let searchTimer;
+  q.addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(load, 250); });
   proj.addEventListener('change', load);
   load();
   return h('section.page', {},
@@ -283,7 +283,7 @@ export function authView() {
   const relayBox = h('section.auth-card');
   const oa = h('section.auth-card');
   const browserRelay=h('section.auth-card');
-  fetch('/api/studio/auth').then(r=>r.json()).then(d=>clear(browserRelay,h('header.auth-head',{},icon('globe',20),h('h3',{},'本机网页接力')),h('p',{},d.connected?(d.enabled?'网页接力已启用':'网页接力已暂停'):'网页接力未连接'),h('p.muted',{},'范围：'+(d.scope||[]).join('、')),h('button.btn',{type:'button',onclick:()=>window.open('/design-v2/?workspace=company&auth=1','vibe-browser-authorization')},'管理网页授权'))).catch(e=>clear(browserRelay,h('h3',{},'本机网页接力'),h('p',{},e.message)));
+  fetch('/api/studio/auth').then(r=>r.json()).then(d=>clear(browserRelay,h('header.auth-head',{},icon('globe',20),h('h3',{},'本机网页接力')),h('p',{},d.connected?(d.enabled?'网页接力已启用':'网页接力已暂停'):'网页接力未连接'),h('p.muted',{},'范围：'+(d.scope||[]).join('、')),S.config.hosted?h('p.muted.small',{},'网页接力需通过本机伴侣启用。'):h('button.btn',{type:'button',onclick:()=>window.open('/design-v2/?workspace=company&auth=1','vibe-browser-authorization')},'管理网页授权'))).catch(e=>clear(browserRelay,h('h3',{},'本机网页接力'),h('p',{},e.message)));
   renderSupa(supa);
   renderRelay(relayBox);
   renderOpenAI(oa);
@@ -329,10 +329,10 @@ async function renderRelay(box) {
     const code = h('input.input.mono', { inputmode: 'numeric', maxlength: 6, placeholder: '6 位配对码', 'aria-label': '配对码', autocomplete: 'one-time-code', tip: '运行 Vibe Board 的终端里显示的 6 位数字，10 分钟内有效，只能用一次' });
     const scopes = st.available.map((s) => h('label.check.block', { tip: `授权范围：${s.detail}` }, h('input', { type: 'checkbox', value: s.id, checked: s.id === 'model:invoke' }), h('span', {}, h('strong', {}, s.name), h('span.muted.small', {}, `　${s.detail}`))));
     clear(box, head,
-      h('p', {}, '确认后，仅授权下面勾选的本机能力。网页接力和团队权限分别管理。'),
+      h('p', {}, '确认后，仅启用下面勾选的能力。网页接力和团队权限分别管理。'),
       h('label.lbl', {}, '授权范围'), scopes,
-      h('button.btn.primary',{type:'button',tip:'由本人确认，为当前页面启用勾选范围；有效期 12 小时',onclick:async()=>{try{await api.pairLocal(scopes.map(s=>s.querySelector('input')).filter(i=>i.checked).map(i=>i.value));toast('已授权','ok');renderRelay(box);}catch(e){toast(e.message,'error');}}},'确认授权勾选范围'),
-      h('div.inline-form', {}, code, h('button.btn.primary', { type: 'button', tip: '用配对码让这个网页获得勾选的授权，12 小时内有效', onclick: async () => {
+      h('button.btn.primary',{type:'button',tip:S.config.hosted?'本人确认后启用模型调用，授权随当前登录会话到期':'由本人确认，为当前页面启用勾选范围；有效期 12 小时',onclick:async()=>{try{await api.pairLocal(scopes.map(s=>s.querySelector('input')).filter(i=>i.checked).map(i=>i.value));toast('已授权','ok');renderRelay(box);}catch(e){toast(e.message,'error');}}},'确认授权勾选范围'),
+      S.config.hosted?null:h('div.inline-form', {}, code, h('button.btn.primary', { type: 'button', tip: '用配对码让这个网页获得勾选的授权，12 小时内有效', onclick: async () => {
         try {
           await api.pair(code.value.trim(), scopes.map((s) => s.querySelector('input')).filter((i) => i.checked).map((i) => i.value));
           toast('已配对', 'ok');
@@ -340,7 +340,7 @@ async function renderRelay(box) {
           renderOpenAI(box.parentElement.lastElementChild);
         } catch (e) { toast(e.message, 'error', 6000); }
       } }, '配对')),
-      h('button.link-btn', { type: 'button', tip: '配对码过期或看不到时，让终端重新显示一个', onclick: async () => { await api.newCode(); toast('终端里已显示新的配对码'); } }, '在终端显示新的配对码'));
+      S.config.hosted?null:h('button.link-btn', { type: 'button', tip: '配对码过期或看不到时，让终端重新显示一个', onclick: async () => { await api.newCode(); toast('终端里已显示新的配对码'); } }, '在终端显示新的配对码'));
     return;
   }
   clear(box, head,
@@ -372,7 +372,7 @@ async function renderOpenAI(box) {
       h('dt', {}, '密钥来源'), h('dd', {}, st.keySource),
       st.envFile ? [h('dt', {}, '.env 位置'), h('dd.mono.small', {}, st.envFile)] : null,
       h('dt', {}, '检测时间'), h('dd', {}, fmtTime(st.checkedAt))),
-    h('p.muted.small', {}, '密钥只由本机服务从 .env 或已保存配置读取，不会发送到网页或保存到云端。每个 AI 岗位用哪个模型，在“模型”页查看和修改。'),
+    h('p.muted.small', {}, S.config.hosted?'模型密钥保存在服务器的加密配置中，不会发送到网页。在模型页查看和分配岗位。':'密钥只由本机服务从 .env 或已保存配置读取，不会发送到网页或保存到云端。每个 AI 岗位用哪个模型，在“模型”页查看和修改。'),
     h('div.inline-form', {},
       h('button.btn', { type: 'button', tip: '打开模型页：看每家厂商的状态和每个岗位分到的模型', onclick: () => go('models') }, '管理模型'),
       h('button.btn.primary', { type: 'button', tip: '用默认模型发一条虚构的小请求，确认真的能回应（会消耗少量额度）', onclick: async (e) => {

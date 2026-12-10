@@ -121,13 +121,13 @@ export function cloudRepo(user) {
       // Storage 路径只用 ASCII（中文文件名会被拒绝），原文件名保存在附件记录里
       const ext = (/\.[A-Za-z0-9]{1,8}$/.exec(file.name) || [''])[0].toLowerCase();
       const path = `${boardId}/${crypto.randomUUID()}${ext}`;
-      const { error } = await sb.storage.from(BUCKET).upload(path, file, { contentType: file.type || 'application/octet-stream' });
+      const { error } = await sb.storage.from(BUCKET).upload(path, file, { contentType: file.type || 'application/octet-stream', cacheControl: '0' });
       fail(error);
       return { id: crypto.randomUUID(), name: file.name, size: file.size, mime: file.type, path };
     },
     async fileUrl(_boardId, att) {
       if (!att.path) return null;
-      const { data, error } = await sb.storage.from(BUCKET).download(att.path);
+      const { data, error } = await sb.storage.from(BUCKET).download(att.path, { cacheNonce: crypto.randomUUID() });
       fail(error);
       const url=URL.createObjectURL(data);setTimeout(()=>URL.revokeObjectURL(url),300000);return url;
     },
@@ -179,7 +179,7 @@ export function cloudRepo(user) {
 
     // ---------- 实时 ----------
     subscribe(boardId, h) {
-      const ch = sb.channel(`relay-board-${boardId}`)
+      const ch = sb.channel(`relay-board-${boardId}`, { config: { postgres_changes_options: { wait: true } } })
         .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'boards', filter: `id=eq.${boardId}` }, async (p) => {
           const nm = await names([p.new.updated_by]);
           h.onBoard?.({ version: p.new.version, updated_by: p.new.updated_by, by: nm(p.new.updated_by), at: p.new.updated_at });
