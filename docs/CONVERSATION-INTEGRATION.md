@@ -6,7 +6,7 @@
 
 原网址：https://vibe-board-london-2026.shian493719370.chatgpt.site
 
-Sites 版本 12，源码 cb16b4ed6ab5f6b3390b7c80a32cad27ea263924。保留原公开访问范围。
+Sites 版本 13，源码 12010c900f967723c72b47134ae8fa0460d3d7d3。保留原公开访问范围。
 
 ## 本轮已接入
 

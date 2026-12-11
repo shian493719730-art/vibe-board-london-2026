@@ -138,8 +138,9 @@ function go(view, ...args) {
   else if (view === 'auth') clear($.page, authView());
   else if (view === 'models') clear($.page, modelsView(go));
   else if (view === 'guide') clear($.page, guideView(...args));
-  if (view === 'board') { renderAlt(); renderViewSwitch(); renderDrawer(); }
+  if (view === 'board') { renderAlt(); renderViewSwitch(); renderDrawer();if(S.needsBoardFit){S.needsBoardFit=false;requestAnimationFrame(()=>requestAnimationFrame(fit));} }
   renderTop();
+  emit('view');
 }
 setGo(go);
 
@@ -293,11 +294,12 @@ async function switchBoard(id) {
   }
   renderBanner();
   applySettings();
-  if (!S.demo) api.models().then((d) => { S.assignment = d.assignment; S.modelProviders=d.providers; renderBoard(); requestAnimationFrame(fit); }).catch(() => {});
+  S.needsBoardFit=true;
+  if (!S.demo) api.models().then((d) => { S.assignment = d.assignment; S.modelProviders=d.providers; if(S.view==='board'){renderBoard();requestAnimationFrame(fit);} }).catch(() => {});
   const query=new URLSearchParams(location.search);
   if(query.get('board')===id&&ALT_VIEWS.some(v=>v.id===query.get('view'))){S.boardView=query.get('view');go('board');if(query.get('project'))setTimeout(()=>focusItem(query.get('project')),50);}
   else go(ls.get('vibe:home', 'chat'));
-  requestAnimationFrame(() => requestAnimationFrame(fit));
+  if(S.view==='board')requestAnimationFrame(() => requestAnimationFrame(fit));
 }
 
 function restoreDraft(b) {
