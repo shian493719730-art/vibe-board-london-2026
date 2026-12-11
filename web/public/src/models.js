@@ -107,7 +107,7 @@ function modelCheckDetails(route){
     h('p.muted',{'data-user-content':'1'},providerName(route.provider)),
     rows.length?h('div.model-protocols',{},rows.map(([protocol,r])=>h('span.model-check.'+(r.state==='passed'?'passed':'failed'),{},protocol+' · '+verificationLabel({state:r.state==='passed'?'passed':'failed'})+' · '+fmtTime(r.checkedAt)))):h('p.muted',{},mt('No applicable check for this credential.','此凭据尚无适用的核对记录。')),
     h('p.small',{},mt('The current connection uses','当前连接使用')+' '+(v?.protocol||'chat')),
-    h('button.btn',{type:'button',onclick:async e=>{e.currentTarget.disabled=true;try{const r=await api.testModel(route.provider,route.model);clear(result,h('p',{},mt('New check passed','本次核对通过')+' · '+r.ms+' ms'));}catch(err){clear(result,h('p.alert.bad',{},err.message));}finally{e.currentTarget.disabled=false;}}},mt('Retry with a fictional request','用虚构请求重试')),
+    h('button.btn',{type:'button',onclick:async e=>{const busyButton=e.currentTarget;busyButton.disabled=true;try{const r=await api.testModel(route.provider,route.model);clear(result,h('p',{},mt('New check passed','本次核对通过')+' · '+r.ms+' ms'));}catch(err){clear(result,h('p.alert.bad',{},err.message));}finally{busyButton.disabled=false;}}},mt('Retry with a fictional request','用虚构请求重试')),
     h('p.muted.small',{},mt('A retry uses model credits. The dated audit snapshot stays unchanged.','重试会消耗模型额度；带日期的审计快照保持不变。')),result)});
 }
 

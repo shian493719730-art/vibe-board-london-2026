@@ -111,3 +111,9 @@ Try a real handoff with your team and [tell us where context gets lost](https://
 ## License
 
 [AGPL-3.0](LICENSE). Third-party notices are listed in [NOTICE](NOTICE).
+
+### Visible execution and computer controls
+
+Sign in by email, enable model calls in **Access**, and inspect each request, reply, model, speaker handoff and result in **Execution**. Consent survives session refresh and expires after 12 hours; it can be revoked immediately.
+
+The **Computer** panel connects to an optional local companion for live screenshots, mouse clicks, keyboard input and a real AI rehearsal on a fictional application form. The model previews the form and waits for your confirmation before simulation submission. [Setup, scope and validation](docs/COMPUTER.md).

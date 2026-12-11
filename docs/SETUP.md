@@ -17,7 +17,7 @@ With the local server running, `npm run check` verifies the English entry page, 
 ## Supabase team collaboration
 
 1. Create your own Supabase project.
-2. Run [`supabase/003-workspace.sql`](../supabase/003-workspace.sql) once in the new project's SQL editor. It creates the tables, RPCs, grants, row-level policies, private `relay-attachments` bucket and Realtime publication entries.
+2. Run [`supabase/003-workspace.sql`, then `supabase/004-consent-and-execution.sql`](../supabase/003-workspace.sql) once in the new project's SQL editor. It creates the tables, RPCs, grants, row-level policies, private `relay-attachments` bucket and Realtime publication entries.
 3. Copy `.env.example` to `.env`, then set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` from your project. The publishable key is intended for browser use; RLS enforces membership and roles.
 4. Enable email/password Auth for your project. Configure its site and redirect URLs for your local or deployed origin. Complete email confirmation if your project requires it.
 5. Restart the local server, sign in and create a cloud board. Its owner can invite an editor or reviewer through **Team**. Invitations expire after 24 hours and can be used once.
@@ -73,8 +73,15 @@ The preview host uses its own deployment manifest; you do not need its project I
 
 本机画板：`npm ci`、`npm run build`、`npm start`，打开 `http://127.0.0.1:3000`。
 
-团队协作：创建自己的 Supabase 项目，在 SQL 编辑器执行一次 `supabase/003-workspace.sql`，再把项目地址与 publishable key 写进自己的 `.env`。完成项目要求的邮箱确认后登录、创建云端画板。
+团队协作：创建自己的 Supabase 项目，在 SQL 编辑器执行一次 `supabase/003-workspace.sql`, then `supabase/004-consent-and-execution.sql`，再把项目地址与 publishable key 写进自己的 `.env`。完成项目要求的邮箱确认后登录、创建云端画板。
 
 模型调用：按 `config/model-directory.example.json` 配置自己的连接与真实模型 ID，在服务端 `MODEL_KEYS_JSON` 中填写对应密钥。修改目录后重新构建，修改环境变量后重启。登录云端画板后，在「授权」本人确认模型调用范围。
 
 服务端不需要 Supabase 数据库密码或 service-role key。公开站的能力库目录更新尚待实现；本机网页接力依赖伴侣程序，不能从普通云端部署直接控制用户电脑。
+
+
+## Email sign-in callback
+
+In Supabase Auth URL Configuration, set the Site URL to your application origin followed by `/workspace/` and allow that exact redirect URL. Add the local preview URL if you use one. The default Supabase email template sends a sign-in link; a visible one-time code is only available when the template includes it. Vibe Board supports both the email link and a code when supplied.
+
+Migration 004 is required for durable model consent and private execution logs. Model consent is account-scoped, lasts at most 12 hours, and can be revoked in Access.

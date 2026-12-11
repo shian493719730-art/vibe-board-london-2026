@@ -1,5 +1,6 @@
 // AI 圆桌：不再是一个人对一个模型的聊天框，而是一桌 agent。
 // 每个座位是一个岗位，用它自己分到的模型（可能是 GPT、Claude、DeepSeek……），轮流发言、点名回应，最后统筹总结。
+import {startActivity,logActivity,finishActivity,openActivity} from './activity.js';
 import { h, icon, clear, modal, toast } from './ui.js';
 import { AI_ROLES } from '../../shared/roles.js';
 import { S, emit, item, projects, canEdit } from './store.js';
@@ -71,13 +72,13 @@ export function openRoundtable(projectId) {
   h('div.inline-form',{},proj,rounds),h('label.check',{},auto,mt('Auto-match speakers','自动匹配发言 AI')),seats,why,notice),
   actions:[{label:'取消'},{label:'开始讨论',primary:true,onClick:async e=>{
    if(!topic.value.trim()){toast('先写下要讨论的问题。');return false;}
-   e.currentTarget.disabled=true;
+   const busyButton=e.currentTarget;busyButton.disabled=true;
    try{
     const issue=await accessIssue();if(issue){clear(notice,gateNotice(issue,()=>setup.close()));return false;}
     const who=auto.checked?plan.roles:manual.filter(r=>availableRoles(item(proj.value),true).includes(r));
     if(!who.length){clear(notice,h('p.alert.bad',{},mt('Select at least one configured AI role.','请至少选择一位已配置模型的 AI 岗位。')));return false;}
     run({topic:topic.value.trim(),who,rounds:Number(rounds.value),pid:proj.value||null,auto:auto.checked});
-   }catch(err){clear(notice,h('p.alert.bad',{},err.message));return false;}finally{e.currentTarget.disabled=false;}
+   }catch(err){clear(notice,h('p.alert.bad',{},err.message));return false;}finally{busyButton.disabled=false;}
   }}]});
  if(!S.modelProviders&&!S.demo)api.models().then(d=>{S.modelProviders=d.providers;S.assignment=d.assignment;render();}).catch(e=>clear(notice,h('p.alert.bad',{},e.message)));
 }
@@ -94,12 +95,12 @@ function run({ topic, who, rounds, pid, auto }) {
   let status = '';
   let stopped = false;
   const project=pid?item(pid):null;
-  let failure=null,selectionReason='';
+  let failure=null,selectionReason='',executionRunId=null;
   const table = h('div.rt-table');
   const log = h('ol.rt-log', { 'aria-live': 'polite' });
   const foot = h('div.rt-foot');
   const stop=h('button.btn',{type:'button',tip:'停止后续轮次；当前请求完成后保留已有发言',onclick:()=>{stopped=true;stop.disabled=true;status=t('已停止，已有发言保留');speaking=null;draw();}},'停止讨论');
-  const body = h('div.rt', {}, h('div.rt-left', {}, table), h('div.rt-right', {}, h('div.rt-topic', {}, h('span.muted.small', {}, '讨论'), h('strong', {}, topic), stop), log, foot));
+  const body = h('div.rt', {}, h('div.rt-left', {}, table), h('div.rt-right', {}, h('div.rt-topic', {}, h('span.muted.small', {}, '讨论'), h('strong', {}, topic),h('button.btn.sm',{type:'button',onclick:()=>openActivity(executionRunId)},mt('Execution details','执行详情')), stop), log, foot));
   const m = modal({ title: 'AI 圆桌', wide: true, className: 'rt-modal', body, onClose: () => { stopped = true; } });
 
   const draw = () => {
@@ -153,18 +154,21 @@ function run({ topic, who, rounds, pid, auto }) {
     try{const issue=await accessIssue();if(issue){failure={status:issue==='login'?401:403};status=gateMessage(issue);draw();return;}}catch(e){status=e.message;draw();return;}
     if(stopped)return;
     failure=null;
+    executionRunId=await startActivity('roundtable',topic,pid);await logActivity(executionRunId,'participants.matched',mt('Participants selected','已选择参与岗位'),{who,auto,rounds:n,project:project?.title});
     await conductDiscussion({topic,who,rounds:n,auto,project,transcript,stopped:()=>stopped,
       turn:({role,round,rounds,transcript})=>{
         const context=pid?buildContext(pid,role,''):null;
         if(context)delete context.instruction;
-        return api.rtTurn({role,topic,context,transcript,round,rounds,participants:who});
+        return api.rtTurn({role,topic,context,transcript,round,rounds,participants:who,executionRunId});
       },
-      summarize:transcript=>api.rtSummary({topic,transcript,route:effectiveRoute('orchestrator',project)}),
+      summarize:transcript=>api.rtSummary({topic,transcript,route:effectiveRoute('orchestrator',project),executionRunId}),
       onUpdate:s=>{
         speaking=s.speaking||null;failure=s.error||null;
         if(s.summary)summary=s.summary;
         selectionReason=s.reason==='handoff'?mt('The previous speaker nominated this role to respond.','上一位发言者建议由此岗位接棒。'):mt('Matched from the question and the latest discussion.','根据问题和最新讨论匹配发言岗位。');
         status=s.status==='speaking'?`${t('第')} ${s.round}/${n} ${t('轮')}`:s.status==='summarizing'?t('统筹正在总结…'):s.status==='stopped'?t('已停止，已有发言保留'):s.status==='empty'?mt('No successful contributions. Change a model and try again.','尚无成功发言，请更换模型后重试。'):s.error?s.error.message:'';
+        if(s.speaking)logActivity(executionRunId,'speaker.selected',selectionReason,{role:s.speaking,reason:s.reason,round:s.round});
+        if(['done','blocked','empty','failed','stopped'].includes(s.status))finishActivity(executionRunId,s.status==='done'?'completed':s.status==='stopped'?'stopped':'failed');
         stop.disabled=['done','blocked','empty','failed','stopped'].includes(s.status);draw();
       }});
   };

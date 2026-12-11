@@ -1,5 +1,6 @@
 import { S, ls } from './store.js';
 import * as demo from './demo.js';
+import {traceRequest,traceResult} from './activity.js';
 
 const TOKEN_KEY = 'relay:relay-token';
 S.relay.token = ls.get(TOKEN_KEY, null);
@@ -15,8 +16,9 @@ export function setRoute(task, route) {
 
 async function call(path, { method = 'GET', body, headers = {} } = {}) {
   if (S.demo) return demo.handle(path, { method, body });
+  const trace=method==='POST'&&/\/(agent\/run|roundtable\/(turn|summary)|prompt\/optimize|computer\/next)$/.test(path)?await traceRequest(path,body):null;
   let res;
-  if(S.config.hosted){const c=(await import('./cloud.js')).client();const session=c?(await c.auth.getSession()).data.session:null;if(session){headers['x-user-token']=session.access_token;headers['x-vibe-board']=S.board?.id||'';}}
+  if(S.config.hosted){const c=(await import('./cloud.js')).client();const session=c?(await c.auth.getSession()).data.session:null;if(session){headers['x-user-token']=session.access_token;headers['x-vibe-board']=S.board?.id||'';headers.authorization='Bearer '+session.access_token;}}
   try {
     res = await fetch(path.replace(/^\/api\//, '/workspace-api/'), {
       method,
@@ -29,15 +31,16 @@ async function call(path, { method = 'GET', body, headers = {} } = {}) {
       body: body ? JSON.stringify(body) : undefined,
     });
   } catch {
-    throw new Error('连不上本机 Vibe Board 服务。请确认终端里的 npm start 仍在运行。');
+    const e=new Error('连不上本机 Vibe Board 服务。请确认终端里的 npm start 仍在运行。');await traceResult(trace,null,e);throw e;
   }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const e = new Error(data.error || `请求失败（${res.status}）`);
     e.code = data.code;
     e.status = res.status;
-    throw e;
+    await traceResult(trace,null,e);throw e;
   }
+  await traceResult(trace,data,null);
   return data;
 }
 
@@ -52,6 +55,7 @@ export const api = {
   hubDiary: (context) => call('/api/orchestrator/diary', { method: 'POST', body: { context, route: routeFor('orchestrator') } }),
   rtTurn: (payload) => call('/api/roundtable/turn', { method: 'POST', body: { ...payload, route: payload.context?.modelRoute || routeFor(payload.role) } }),
   rtSummary: (payload) => call('/api/roundtable/summary', { method: 'POST', body: { ...payload, route: payload.route || routeFor('orchestrator') } }),
+  computerNext: (payload) => call('/api/computer/next', {method:'POST',body:payload}),
   optimize: (payload) => call('/api/prompt/optimize', { method: 'POST', body: { ...payload, route: routeFor('prompt') } }),
   skills: (q = '', goal = '') => call(`/api/skills?q=${encodeURIComponent(q)}&goal=${encodeURIComponent(goal)}`),
   skillBody: (id) => call(`/api/skills/body?id=${encodeURIComponent(id)}`),
@@ -68,7 +72,8 @@ export const api = {
     return r;
   },
   async unpair() {
-    await call('/api/relay/revoke', { method: 'POST', body: {} }).catch(() => {});
+    if(S.config.hosted)await call('/api/relay/revoke',{method:'POST',body:{}});
+    else await call('/api/relay/revoke', { method: 'POST', body: {} }).catch(() => {});
     S.relay.token = null;
     ls.del(TOKEN_KEY);
   },

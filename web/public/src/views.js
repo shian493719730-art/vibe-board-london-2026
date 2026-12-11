@@ -5,6 +5,7 @@ import { S, emit, commit, item, projects, canEdit, isOwner, newProject } from '.
 import { api } from './api.js';
 import { addDraft } from './work.js';
 import { t } from './i18n.js';
+import {mt} from './model-team.js';
 
 const ROLE_NAME = { owner: '所有者', editor: '编辑者', reviewer: '审阅者' };
 export const roleName = (r) => ROLE_NAME[r] || r;
@@ -135,32 +136,34 @@ export function teamDrawer(refresh) {
 
 // ---------- 登录 ----------
 export function openLogin(onDone) {
-  if (!S.config.supabaseUrl) { toast('本机服务没有配置 Supabase，请在 .env 中填写后重启。', 'error', 6000); return; }
-  let mode = 'in';
-  const email = h('input.input', { type: 'email', autocomplete: 'email', placeholder: 'name@example.com', 'aria-label': '邮箱', autofocus: true, tip: '登录用的邮箱' });
-  const pass = h('input.input', { type: 'password', autocomplete: 'current-password', placeholder: '至少 6 位', 'aria-label': '密码', tip: '密码至少 6 位' });
-  const name = h('input.input', { placeholder: '显示名称，例如 林夏', 'aria-label': '显示名称', hidden: true, tip: '留言和决定上显示的名字' });
-  const msg = h('p.muted.small');
-  const sw = h('button.link-btn', { type: 'button', tip: '在登录和注册之间切换', onclick: () => { mode = mode === 'in' ? 'up' : 'in'; name.hidden = mode === 'in'; sw.textContent = t(mode === 'in' ? '没有账号？注册' : '已有账号？登录'); } }, '没有账号？注册');
-  modal({
-    title: '登录团队空间',
-    body: h('div.form', {}, email, pass, name, msg, sw),
-    actions: [{ label: '取消' }, {
-      label: '继续', primary: true, keepOpen: true, tip: '登录或注册团队空间',
-      onClick: async (_e, close) => {
-        try {
-          const cloud = await import('./cloud.js');
-          if (mode === 'in') await cloud.signIn(email.value.trim(), pass.value);
-          else {
-            const r = await cloud.signUp(email.value.trim(), pass.value, name.value.trim());
-            if (r.needsConfirm) { msg.textContent = t('注册成功，请到邮箱点确认链接后再登录。'); return; }
-          }
-          close();
-          onDone?.();
-        } catch (e) { msg.textContent = t(e.message); msg.className = 'warn-text'; }
-      },
-    }],
-  });
+ if(!S.config.supabaseUrl){toast('本机服务没有配置 Supabase，请在 .env 中填写后重启。','error');return;}
+ let mode='email',sentTo='',login;
+ const email=h('input.input',{type:'email',autocomplete:'email',placeholder:'name@example.com','aria-label':'邮箱',autofocus:true});
+ const pass=h('input.input',{type:'password',autocomplete:'current-password',placeholder:'至少 6 位','aria-label':'密码',hidden:true});
+ const code=h('input.input.mono',{inputmode:'numeric',autocomplete:'one-time-code',maxlength:10,placeholder:mt('Email sign-in','邮箱登录'),'aria-label':mt('Email sign-in','邮箱登录'),hidden:true});
+ const name=h('input.input',{placeholder:mt('Display name','显示名称'),'aria-label':'显示名称',hidden:true});
+ const msg=h('p',{role:'status'});
+ const modes=h('div.inline-form',{},[['email',mt('Email sign-in','邮箱登录')],['password',mt('Password','密码')],['signup',mt('Create with password','密码注册')]].map(([value,label])=>h('button.btn.sm',{type:'button',onclick:()=>{mode=value;pass.hidden=value==='email';code.hidden=value!=='email'||!sentTo;name.hidden=value!=='signup';clear(msg);}},label)));
+ const send=h('button.btn',{type:'button',onclick:async e=>{
+  if(!email.validity.valid||!email.value.trim()){clear(msg,mt('Enter a valid email address.','请输入有效邮箱。'));return;}
+  const busyButton=e.currentTarget;busyButton.disabled=true;
+  try{await (await import('./cloud.js')).sendEmailCode(email.value.trim());sentTo=email.value.trim();code.hidden=false;clear(msg,mt('Check your inbox for the code or sign-in link.','请到邮箱查看验证码或登录链接。'));code.focus();}
+  catch(err){clear(msg,h('span.warn-text',{},err.message));}finally{busyButton.disabled=false;}
+ }},mt('Send sign-in email','发送登录邮件'));
+ login=modal({title:'登录团队空间',body:h('div.form',{},modes,email,send,pass,code,name,msg),actions:[{label:'取消'},{label:'继续',primary:true,keepOpen:true,onClick:async(e,close)=>{
+  const busyButton=e.currentTarget;busyButton.disabled=true;
+  try{
+   const cloud=await import('./cloud.js');
+   if(mode==='email'){
+    if(!sentTo){await cloud.sendEmailCode(email.value.trim());sentTo=email.value.trim();code.hidden=false;clear(msg,mt('Open the sign-in link in your inbox. If the email includes a code, enter it here.','请打开邮件中的登录链接；如果邮件包含验证码，也可以在这里输入。'));return;}
+    if(email.value.trim()!==sentTo){clear(msg,mt('Email changed. Send a new code first.','邮箱已修改，请先重新发送验证码。'));return;}
+    await cloud.verifyEmailCode(sentTo,code.value.trim());
+   }else if(mode==='password')await cloud.signIn(email.value.trim(),pass.value);
+   else{const r=await cloud.signUp(email.value.trim(),pass.value,name.value.trim());if(r.needsConfirm){clear(msg,mt('Check your inbox to confirm the account.','请到邮箱确认账号后登录。'));return;}}
+   close();onDone?.();
+  }catch(err){clear(msg,h('span.warn-text',{},err.message));}finally{busyButton.disabled=false;}
+ }}]});
+ const hideSend=()=>{send.hidden=mode!=='email';};modes.addEventListener('click',hideSend);hideSend();
 }
 
 // ---------- Prompt 优化 ----------
@@ -283,7 +286,7 @@ export function authView() {
   const relayBox = h('section.auth-card');
   const oa = h('section.auth-card');
   const browserRelay=h('section.auth-card');
-  fetch('/api/studio/auth').then(r=>r.json()).then(d=>clear(browserRelay,h('header.auth-head',{},icon('globe',20),h('h3',{},'本机网页接力')),h('p',{},d.connected?(d.enabled?'网页接力已启用':'网页接力已暂停'):'网页接力未连接'),h('p.muted',{},'范围：'+(d.scope||[]).join('、')),S.config.hosted?h('p.muted.small',{},'网页接力需通过本机伴侣启用。'):h('button.btn',{type:'button',onclick:()=>window.open('/design-v2/?workspace=company&auth=1','vibe-browser-authorization')},'管理网页授权'))).catch(e=>clear(browserRelay,h('h3',{},'本机网页接力'),h('p',{},e.message)));
+  import('./computer.js').then(({companionStatus,openComputer})=>{const draw=()=>{const d=companionStatus();clear(browserRelay,h('header.auth-head',{},icon('globe',20),h('h3',{},mt('Local browser relay','本机网页接力'))),h('p',{},d.connected?mt('Connected to this board','已连接当前画板'):mt('Not connected','未连接')),h('p.muted',{},mt('Scope: fictional application test browser, keyboard and mouse; selected Codex handoff.','范围：虚构申请测试浏览器、键盘和鼠标；所选 Codex 接续材料。')),d.connected?h('p.muted.small',{},mt('Expires: ','有效至：')+fmtTime(d.expiresAt)):null,h('button.btn',{type:'button',onclick:()=>openComputer()},mt('Open computer controls','打开网页控制')),h('p.muted.small',{},mt('Connect and disconnect in the local companion window. Final submissions stop for confirmation.','在本机伴侣窗口连接或撤回授权。最终提交前会停下来等待确认。')));};draw();window.addEventListener('focus',draw,{once:true});});
   renderSupa(supa);
   renderRelay(relayBox);
   renderOpenAI(oa);
@@ -316,11 +319,11 @@ function renderSupa(box) {
 }
 
 async function renderRelay(box) {
-  clear(box, h('header.auth-head', {}, icon('plug', 20), h('h3', {}, '本机模型与能力库授权')), h('p.muted', {}, '正在读取…'));
+  clear(box, h('header.auth-head', {}, icon('plug', 20), h('h3', {}, mt('Model call authorization','模型调用授权'))), h('p.muted', {}, '正在读取…'));
   let st;
-  try { st = await api.relayStatus(); } catch (e) { clear(box, h('header.auth-head', {}, icon('plug', 20), h('h3', {}, '本机模型与能力库授权')), h('p.warn-text', {}, e.message)); return; }
+  try { st = await api.relayStatus(); } catch (e) { clear(box, h('header.auth-head', {}, icon('plug', 20), h('h3', {}, mt('Model call authorization','模型调用授权'))), h('p.warn-text', {}, e.message)); return; }
   S.relay.paired = st.paired;
-  const head = h('header.auth-head', {}, icon('plug', 20), h('h3', {}, '本机模型与能力库授权'), h(`span.pill.${st.paired ? 'st-done' : 'st-idle'}`, {}, st.paired ? '已配对' : '未配对'));
+  const head = h('header.auth-head', {}, icon('plug', 20), h('h3', {}, mt('Model call authorization','模型调用授权')), h(`span.pill.${st.paired ? 'st-done' : 'st-idle'}`, {}, st.paired ? '已配对' : '未配对'));
   if (st.demo) {
     clear(box, head, h('p', {}, '演示页没有本机服务，所以没有接力授权。'), h('p.muted.small', {}, '在本机运行 npm start 后，网页需要输入终端里显示的 6 位配对码，才能让本机服务用你的密钥调用模型或写入本机目录。'));
     return;
@@ -331,7 +334,7 @@ async function renderRelay(box) {
     clear(box, head,
       h('p', {}, '确认后，仅启用下面勾选的能力。网页接力和团队权限分别管理。'),
       h('label.lbl', {}, '授权范围'), scopes,
-      h('button.btn.primary',{type:'button',tip:S.config.hosted?'本人确认后启用模型调用，授权随当前登录会话到期':'由本人确认，为当前页面启用勾选范围；有效期 12 小时',onclick:async()=>{try{await api.pairLocal(scopes.map(s=>s.querySelector('input')).filter(i=>i.checked).map(i=>i.value));toast('已授权','ok');renderRelay(box);}catch(e){toast(e.message,'error');}}},'确认授权勾选范围'),
+      h('button.btn.primary',{type:'button',tip:S.config.hosted?mt('Enable calls for this account for up to 12 hours. Revoke at any time.','为当前账号启用模型调用，最多有效 12 小时，可随时撤回。'):'由本人确认，为当前页面启用勾选范围；有效期 12 小时',onclick:async()=>{try{await api.pairLocal(scopes.map(s=>s.querySelector('input')).filter(i=>i.checked).map(i=>i.value));toast('已授权','ok');renderRelay(box);}catch(e){toast(e.message,'error');}}},'确认授权勾选范围'),
       S.config.hosted?null:h('div.inline-form', {}, code, h('button.btn.primary', { type: 'button', tip: '用配对码让这个网页获得勾选的授权，12 小时内有效', onclick: async () => {
         try {
           await api.pair(code.value.trim(), scopes.map((s) => s.querySelector('input')).filter((i) => i.checked).map((i) => i.value));

@@ -34,6 +34,13 @@ export async function signUp(email, password, displayName) {
   fail(error);
   return { user: data.user, needsConfirm: !data.session };
 }
+export async function sendEmailCode(email) {
+  const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+'/workspace/'}});
+  fail(error);
+}
+export async function verifyEmailCode(email,token) {
+  const {data,error}=await sb.auth.verifyOtp({email,token,type:'email'});fail(error);return data.user;
+}
 export async function signOut() { await sb.auth.signOut(); }
 export function onAuth(fn) { return sb.auth.onAuthStateChange((_e, session) => fn(session?.user || null)); }
 

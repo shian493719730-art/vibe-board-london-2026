@@ -1,3 +1,5 @@
+import {openActivity} from './activity.js';
+import {openComputer} from './computer.js';
 import {installVisuals} from './visuals.js';
 import {openLegacyImport} from './legacy-import.js';
 import { h, icon, clear, modal, toast, fmtTime, confirmDialog, uid, initTooltips, keepFields } from './ui.js';
@@ -151,6 +153,8 @@ function renderTop() {
       presenceAvatars(),
       h('button.top-btn.kbd-btn', { type: 'button', tip: '命令面板（Ctrl+K 或 ⌘K）：输入几个字就能跳转或执行操作', onclick: () => openPalette(commands) }, icon('command', 15), h('kbd', {}, navigator.platform?.includes('Mac') ? '⌘K' : 'Ctrl K')),
       drawers,
+      h('button.top-btn',{type:'button',onclick:()=>openComputer(async id=>{S.boards=await S.repo.listBoards();await switchBoard(id);})},icon('monitor',16),S.lang==='en'?'Computer':'网页控制'),
+      b?h('button.top-btn',{type:'button',onclick:()=>openActivity()},icon('history',16),S.lang==='en'?'Execution':'执行记录'):null,
       sync,
       h('button.top-btn.lang-btn', { type: 'button', 'aria-label': '切换语言', tip: S.lang === 'en' ? '切换到中文界面' : '切换到英文界面', onclick: () => { setLang(S.lang === 'en' ? 'zh' : 'en'); location.reload(); } }, icon('globe', 15), S.lang === 'en' ? '中文' : 'EN'),
       h('button.icon-btn', { type: 'button', 'aria-label': '指南', tip: '指南：怎么获取各家模型的 API 密钥、怎么把聊天记录导进来', onclick: () => go('guide', 'keys') }, icon('help', 18)),
