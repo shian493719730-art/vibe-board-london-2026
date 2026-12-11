@@ -42,17 +42,18 @@ function gateNotice(kind,close){
  return h('div.alert.warn',{},h('p',{},gateMessage(kind)),h('button.btn.sm',{type:'button',onclick:()=>{if(kind==='login')openLogin();else{close?.();navigate(kind==='cloud'?'board':'auth');}}},kind==='login'?mt('Sign in','登录'):kind==='cloud'?mt('Open board','打开画板'):mt('Enable model access','启用模型调用')));
 }
 
-export function openRoundtable(projectId) {
+export function openRoundtable(projectId, options={}) {
  const pid=projectId||[...S.sel].find(id=>item(id)?.type==='project')||projects()[0]?.id||null;
- const topic=h('textarea.textarea',{rows:2,maxlength:600,'aria-label':'讨论的问题',placeholder:'想让 AI 团队讨论什么？',value:t(TOPICS[0]),tip:'圆桌要讨论的问题，越具体越好'});
+ const topic=h('textarea.textarea',{rows:2,maxlength:600,'aria-label':'讨论的问题',placeholder:'想让 AI 团队讨论什么？',value:options.topic||t(TOPICS[0]),tip:'圆桌要讨论的问题，越具体越好'});
  const proj=h('select.select',{'aria-label':'围绕哪个项目'},h('option',{value:''},'不针对具体项目'),projects().map(p=>h('option',{value:p.id,selected:p.id===pid},p.title)));
- const rounds=h('select.select',{'aria-label':'轮数'},[1,2,3].map(n=>h('option',{value:n,selected:n===1},`${n} 轮`)));
+ const rounds=h('select.select',{'aria-label':'轮数'},(options.small?[1,2]:[1,2,3]).map(n=>h('option',{value:n,selected:n===1},`${n} 轮`)));
  const auto=h('input',{type:'checkbox',checked:true,'aria-label':mt('Auto-match speakers','自动匹配发言 AI')});
  const seats=h('div.seat-picks'),why=h('div.rt-match-reasons'),notice=h('div',{role:'status'});
  let manual=[...DEFAULT],plan,setup;
  const render=()=>{
   const project=item(proj.value),available=availableRoles(project),manualAvailable=availableRoles(project,true);
   plan=matchParticipants({topic:topic.value,project,available});
+  if(options.small)plan.roles=plan.roles.slice(0,3);
   const selected=auto.checked?plan.roles:manual;
   clear(seats,SEATS.map(r=>{
    const ready=manualAvailable.includes(r);
@@ -77,7 +78,7 @@ export function openRoundtable(projectId) {
     const issue=await accessIssue();if(issue){clear(notice,gateNotice(issue,()=>setup.close()));return false;}
     const who=auto.checked?plan.roles:manual.filter(r=>availableRoles(item(proj.value),true).includes(r));
     if(!who.length){clear(notice,h('p.alert.bad',{},mt('Select at least one configured AI role.','请至少选择一位已配置模型的 AI 岗位。')));return false;}
-    run({topic:topic.value.trim(),who,rounds:Number(rounds.value),pid:proj.value||null,auto:auto.checked});
+    run({topic:topic.value.trim(),who,rounds:Number(rounds.value),pid:proj.value||null,auto:auto.checked,onUpdate:options.onUpdate});
    }catch(err){clear(notice,h('p.alert.bad',{},err.message));return false;}finally{busyButton.disabled=false;}
   }}]});
  if(!S.modelProviders&&!S.demo)api.models().then(d=>{S.modelProviders=d.providers;S.assignment=d.assignment;render();}).catch(e=>clear(notice,h('p.alert.bad',{},e.message)));
@@ -88,7 +89,8 @@ function seatPos(i, n) {
   return { left: `${50 + 40 * Math.cos(a)}%`, top: `${50 + 38 * Math.sin(a)}%` };
 }
 
-function run({ topic, who, rounds, pid, auto }) {
+function run({ topic, who, rounds, pid, auto, onUpdate }) {
+  const boardId=S.board?.id;
   const transcript = [];
   let summary = null;
   let speaking = null;
@@ -155,7 +157,7 @@ function run({ topic, who, rounds, pid, auto }) {
     if(stopped)return;
     failure=null;
     executionRunId=await startActivity('roundtable',topic,pid);await logActivity(executionRunId,'participants.matched',mt('Participants selected','已选择参与岗位'),{who,auto,rounds:n,project:project?.title});
-    await conductDiscussion({topic,who,rounds:n,auto,project,transcript,stopped:()=>stopped,
+    await conductDiscussion({topic,who,rounds:n,auto,project,transcript,stopped:()=>stopped||S.board?.id!==boardId,
       turn:({role,round,rounds,transcript})=>{
         const context=pid?buildContext(pid,role,''):null;
         if(context)delete context.instruction;
@@ -170,6 +172,7 @@ function run({ topic, who, rounds, pid, auto }) {
         if(s.speaking)logActivity(executionRunId,'speaker.selected',selectionReason,{role:s.speaking,reason:s.reason,round:s.round});
         if(['done','blocked','empty','failed','stopped'].includes(s.status))finishActivity(executionRunId,s.status==='done'?'completed':s.status==='stopped'?'stopped':'failed');
         stop.disabled=['done','blocked','empty','failed','stopped'].includes(s.status);draw();
+        onUpdate?.({topic,turns:transcript,summary,status:s.status,executionRunId});
       }});
   };
   draw();

@@ -1,6 +1,7 @@
 import { S, ls } from './store.js';
 import * as demo from './demo.js';
 import {traceRequest,traceResult} from './activity.js';
+import {readSSE} from '../../shared/stream.js';
 
 const TOKEN_KEY = 'relay:relay-token';
 S.relay.token = ls.get(TOKEN_KEY, null);
@@ -14,14 +15,14 @@ export function setRoute(task, route) {
   ls.set(ROUTES_KEY, all);
 }
 
-async function call(path, { method = 'GET', body, headers = {} } = {}) {
+async function call(path, { method = 'GET', body, headers = {}, signal } = {}) {
   if (S.demo) return demo.handle(path, { method, body });
   const trace=method==='POST'&&/\/(agent\/run|roundtable\/(turn|summary)|prompt\/optimize|computer\/next)$/.test(path)?await traceRequest(path,body):null;
   let res;
   if(S.config.hosted){const c=(await import('./cloud.js')).client();const session=c?(await c.auth.getSession()).data.session:null;if(session){headers['x-user-token']=session.access_token;headers['x-vibe-board']=S.board?.id||'';headers.authorization='Bearer '+session.access_token;}}
   try {
     res = await fetch(path.replace(/^\/api\//, '/workspace-api/'), {
-      method,
+      method, signal,
       headers: {
         'x-lang': S.lang || 'zh',
         ...(body ? { 'content-type': 'application/json' } : {}),
@@ -30,7 +31,8 @@ async function call(path, { method = 'GET', body, headers = {} } = {}) {
       },
       body: body ? JSON.stringify(body) : undefined,
     });
-  } catch {
+  } catch (cause) {
+    if(cause.name==='AbortError')throw cause;
     const e=new Error('连不上本机 Vibe Board 服务。请确认终端里的 npm start 仍在运行。');await traceResult(trace,null,e);throw e;
   }
   const data = await res.json().catch(() => ({}));
@@ -44,7 +46,21 @@ async function call(path, { method = 'GET', body, headers = {} } = {}) {
   return data;
 }
 
+async function coordinator(body,signal,onEvent){
+  const payload={...body,route:body.route||routeFor('orchestrator')};
+  if(!onEvent)return call('/api/coordinator',{method:'POST',body:payload,signal});
+  const headers={'content-type':'application/json','x-lang':S.lang||'en',accept:'text/event-stream'};
+  if(S.relay.token)headers.authorization='Bearer '+S.relay.token;
+  if(S.config.hosted){const c=(await import('./cloud.js')).client();const session=c?(await c.auth.getSession()).data.session:null;if(session){headers.authorization='Bearer '+session.access_token;headers['x-user-token']=session.access_token;headers['x-vibe-board']=S.board?.id||'';}}
+  const response=await fetch('/workspace-api/coordinator',{method:'POST',headers,body:JSON.stringify({...payload,stream:true}),signal});
+  if(!response.ok){const data=await response.json().catch(()=>({}));throw new Error(data.error||'Coordinator request failed');}
+  if(!response.headers.get('content-type')?.includes('text/event-stream'))return response.json();
+  let answer;
+  await readSSE(response.body,(event,data)=>{const value=JSON.parse(data);if(event==='error')throw new Error(value.message);if(event==='answer')answer=value;onEvent(event,value);});
+  if(!answer)throw Error('The response ended before it was complete. Please retry.');return answer;
+}
 export const api = {
+  coordinator,
   config: () => call('/api/config'),
   openaiStatus: (refresh) => call(`/api/openai/status${refresh ? '?refresh' : ''}`),
   verify: () => call('/api/openai/verify', { method: 'POST', body: { route: routeFor('prompt') } }),

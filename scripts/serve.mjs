@@ -20,7 +20,8 @@ const server = http.createServer(async (incoming, outgoing) => {
     });
     const response = await worker.fetch(request, process.env);
     outgoing.writeHead(response.status, Object.fromEntries(response.headers));
-    outgoing.end(Buffer.from(await response.arrayBuffer()));
+    if(response.body){for await (const chunk of response.body)outgoing.write(Buffer.from(chunk));}
+    outgoing.end();
   } catch {
     outgoing.writeHead(500, { 'content-type': 'text/plain' });
     outgoing.end('The local server could not complete this request.');

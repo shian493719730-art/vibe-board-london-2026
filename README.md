@@ -4,6 +4,8 @@
 
 # Vibe Board
 
+**Conversation-first, evidence-backed:** a coordinator home with source previews, human-confirmed proposals, private/team conversations, model draft comparison and custom AI roles. The canvas remains one click away. [Implementation status and limits](docs/CONVERSATION-INTEGRATION.md).
+
 **A fully AI-native workspace for human + AI teamwork.**
 
 **Build your AI team:** drag a model piece from the canvas shelf into a project or onto a role. Search the complete text-model library; inspect dated protocol checks. Project bindings are saved with the board and support undo/redo. Automatic routing prefers verified connections and skips failed routes.

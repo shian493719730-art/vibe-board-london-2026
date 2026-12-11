@@ -85,3 +85,8 @@ The preview host uses its own deployment manifest; you do not need its project I
 In Supabase Auth URL Configuration, set the Site URL to your application origin followed by `/workspace/` and allow that exact redirect URL. Add the local preview URL if you use one. The default Supabase email template sends a sign-in link; a visible one-time code is only available when the template includes it. Vibe Board supports both the email link and a code when supplied.
 
 Migration 004 is required for durable model consent and private execution logs. Model consent is account-scoped, lasts at most 12 hours, and can be revoked in Access.
+
+
+## Conversation redesign migrations
+
+Apply `supabase/005-conversations.sql` and `supabase/006-audit.sql` after the existing workspace and consent migrations. They add private/team conversations and append-only cloud audit records. New conversations default to private. Existing boards, drafts and model bindings remain unchanged. See [implementation status](CONVERSATION-INTEGRATION.md) for unfinished roadmap items and verification limits.

@@ -13,7 +13,8 @@
     "@supabase/supabase-js": "2.120.0"
   },
   "devDependencies": {
-    "esbuild": "0.28.2"
+    "esbuild": "0.28.2",
+    "happy-dom": "^21.0.4"
   },
   "description": "AI-native office collaboration for human and AI teams on a shared canvas",
   "license": "AGPL-3.0",

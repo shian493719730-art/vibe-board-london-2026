@@ -1,6 +1,7 @@
+import {resolveRole,validateRoleOutput} from '../shared/custom-roles.js';
 import { AI_ROLES, STAGE_BY_ID } from '../shared/roles.js';
 import { parseJson, HttpError } from './openai.js';
-import { chat } from './llm.js';
+import { chat,detect } from './llm.js';
 
 const MAX = 60000; // 单次上下文的字符上限，超出部分截断并注明
 
@@ -31,7 +32,7 @@ function findTaskSheets(ctx) {
 }
 
 export function buildMessages(roleId, ctx = {}) {
-  const role = AI_ROLES[roleId];
+  const role = resolveRole(roleId, ctx.customRole);
   if (!role) throw new HttpError(400, `未知岗位：${roleId}`);
   const p = ctx.project || {};
   const parts = [];
@@ -78,10 +79,13 @@ export function buildMessages(roleId, ctx = {}) {
 }
 
 export async function runAgent(env, roleId, ctx, { route, lang } = {}) {
+  const definition=resolveRole(roleId,ctx.customRole);
+  if(!route&&roleId.startsWith('custom_')){const catalog=await detect(env);route=catalog.assignment[definition.tier==='fast'?'coordinator':definition.tier==='strong'?'maker':'orchestrator'];}
   const messages = buildMessages(roleId, ctx);
   const r = await chat(env, messages, { json: true, task: roleId, route, lang });
   const data = parseJson(r.text);
-  const role = AI_ROLES[roleId];
+  const role = resolveRole(roleId, ctx.customRole);
+  validateRoleOutput(role,data);
   return {
     role: roleId,
     kind: role.kind,

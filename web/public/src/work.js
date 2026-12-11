@@ -54,7 +54,7 @@ export function boardContext(scopeIds = []) {
 
 export function buildContext(projectId, roleId, instruction, extra = {}) {
   const p = item(projectId);
-  const ctx = { instruction, ...extra, modelRoute:p.modelRoutes?.[roleId] };
+  const ctx = { instruction, ...extra, modelRoute:p.modelRoutes?.[roleId], customRole:S.doc.customRoles?.find(r=>r.id===roleId) };
   if (roleId === 'orchestrator') { ctx.board = boardContext(); return ctx; }
   ctx.project = {
     title: p.title, stage: p.stage, brief: p.brief,
@@ -68,6 +68,7 @@ export function buildContext(projectId, roleId, instruction, extra = {}) {
 
 export async function runAgent(projectId, roleId, instruction = '', extra = {}) {
   const p = item(projectId);
+  const boardId=S.board?.id,userId=S.user?.id;
   if (!p) return;
   if(!canEdit()){toast('审阅者不能修改项目或启动岗位执行');return;}
   if (S.running.has(projectId)) { toast('这个项目正在生成，请等它完成。'); return; }
@@ -82,7 +83,9 @@ export async function runAgent(projectId, roleId, instruction = '', extra = {}) 
   try {
     const ctx = buildContext(projectId, roleId, instruction, extra);
     const res = await api.runAgent(roleId, ctx);
-    const out = { id: uid('o_'), role: roleId, kind: res.kind, data: res.data, status: 'pending', model: res.model, provider: res.provider, providerName: res.providerName, at: new Date().toISOString(), demo: !!res.demo, usage: res.usage || null };
+    // An asynchronous response must never be written into a different board/account.
+    if(S.board?.id!==boardId||S.user?.id!==userId)return null;
+    const out = { id: uid('o_'), role: roleId, kind: res.kind, data: res.data, status: 'pending', model: res.model, provider: res.provider, providerName: res.providerName, at: new Date().toISOString(), demo: !!res.demo, usage: res.usage || null, ms:res.ms||null };
     agentEnd(projectId, true, res.kind);
     commit((d) => {
       const x = d.items.find((i) => i.id === projectId);
@@ -96,6 +99,7 @@ export async function runAgent(projectId, roleId, instruction = '', extra = {}) 
     toast(`${role.name}已生成${res.kind}，请确认`, 'ok');
     return out;
   } catch (e) {
+    if(S.board?.id!==boardId||S.user?.id!==userId)return null;
     commit((d) => {
       const x = d.items.find((i) => i.id === projectId);
       if (!x) return;

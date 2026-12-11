@@ -116,6 +116,8 @@ export function renderBoard() {
   renderToolbar();
   renderEmpty();
   wrap.classList.toggle('readonly', !canEdit());
+  wrap.classList.toggle('vb2-reading', !!S.reading);
+  if(S.pathFocus&&S.sel.size){const ids=new Set(S.sel);let changed=true;while(changed){changed=false;for(const l of S.doc.links)if(ids.has(l.from)||ids.has(l.to)){for(const id of [l.from,l.to])if(!ids.has(id)){ids.add(id);changed=true;}}}for(const el of world.querySelectorAll('.item'))el.style.opacity=ids.has(el.dataset.id)?'1':'.18';}
   wrap.dataset.tool = S.tool;
 }
 
@@ -154,6 +156,7 @@ function renderItem(it) {
       h('div.card-foot', {},
         h('span.stage-chip', { tip: stage ? `所处阶段：${stage.name}，这一段主要产出${stage.product}` : '还没有设置阶段' }, stage?.name || '未设阶段'),
         h('span.card-counts', { tip: '成果：未被退回的成果数；收到：上游交接过来的次数；附件：项目里的文件数' }, `成果 ${outs}`, rec ? `　收到 ${rec}` : '', (it.attachments || []).length ? `　附件 ${it.attachments.length}` : '')),
+      S.reading?h('div.vb2-card-questions',{},h('div',{'data-user-content':true},it.brief?.slice(0,120)|| (S.lang==='en'?'No brief yet.':'尚无任务说明。')),h('div',{},S.lang==='en'?'Next: ':'下一棒：',linksFrom(it.id).map(l=>item(l.to)?.title).filter(Boolean).join(', ')||(S.lang==='en'?'No downstream project':'无下游项目'))):null,
       h('div.card-members', {}, (it.members || []).filter(m=>m.kind!=='ai').slice(0,6).map(m=>roleBadge(m,13,it))),
       projectTeam(it),
       canEdit() ? h('span.handle', { tip: '按住这个小圆点拖到另一张卡片上，建立交接连线' }) : null),{projectId:it.id});
@@ -657,7 +660,7 @@ function onDown(e) {
   if (pointers.size === 2) { startPinch(); return; }
   const el = itemAt(e.target);
   const linkG = e.target.closest?.('g.link');
-  const edit = canEdit();
+  const edit = canEdit()&&!S.reading;
   const pan = e.button === 1 || spaceDown || S.tool === 'hand' || (e.pointerType === 'touch' && !el && !linkG && S.tool === 'select');
   if (pan) { stopFollow(); mode = { kind: 'pan', sx: e.clientX, sy: e.clientY, vx: S.vp.x, vy: S.vp.y }; capture(e); return; }
   if (e.button !== 0) return;
