@@ -1,4 +1,5 @@
-import {modelBadge,effectiveRoute} from './model-badges.js';
+import {scorecard} from './runtime-settings.js';
+import {modelBadge,effectiveRoute,displayRoute} from './model-badges.js';
 import {wireModelDrop} from './model-team.js';
 // 让多 agent 协作看得见：画布底部是 AI 团队的席位，谁在干活、用哪个模型、卡在哪一目了然；
 // 某个岗位开工时，它的头像会飞到对应的项目卡上，边干活边说自己在做哪一步，完成后飞回席位。
@@ -23,26 +24,26 @@ export const ROLE_COLOR = { analyst: '#ff795c', planner: '#6ecbff', maker: '#ff8
 
 const short = (id) => (S.modelProviders?.find(p=>p.id===id)?.name || PROVIDERS.find((p) => p.id === id)?.name || id || '').split(/\s/)[0];
 export function modelOf(role,project) {
-  const r = effectiveRoute(role,project);
+  const r = displayRoute(role,project);
   if (!r) return S.demo ? '演示模拟' : '';
   return `${short(r.provider)} · ${String(r.model).replace(/^(claude-|gpt-|gemini-|models\/)/, '').slice(0, 16)}`;
 }
 
 // ---------- 工作记录 ----------
-export function agentStart(pid, role) {
+export function agentStart(pid, role, executionKey=pid) {
   S.agentWork ||= new Map();
-  S.agentWork.set(pid, { role, phase: 'working', at: Date.now(), step: 0 });
+  S.agentWork.set(executionKey, {projectId:pid, role, phase: 'working', at: Date.now(), step: 0 });
   logAgent(role, pid, '开工');
   emit('agents');
 }
-export function agentEnd(pid, ok, label) {
-  const w = S.agentWork?.get(pid);
+export function agentEnd(pid, ok, label, executionKey=pid) {
+  const w = S.agentWork?.get(executionKey);
   if (!w) return;
   w.phase = ok ? 'done' : 'failed';
   w.label = label;
   logAgent(w.role, pid, ok ? `完成：${label}` : `失败：${label}`);
   emit('agents');
-  setTimeout(() => { if (S.agentWork.get(pid) === w) { S.agentWork.delete(pid); emit('agents'); } }, ok ? 1800 : 3000);
+  setTimeout(() => { if (S.agentWork.get(executionKey) === w) { S.agentWork.delete(executionKey); emit('agents'); } }, ok ? 1800 : 3000);
 }
 function logAgent(role, pid, text) {
   S.agentLog ||= [];
@@ -52,7 +53,7 @@ function logAgent(role, pid, text) {
 
 function stateOf(role) {
   const working = [...(S.agentWork || new Map()).entries()].filter(([, w]) => w.role === role && w.phase === 'working');
-  if (working.length) return { st: 'working', pids: working.map(([pid]) => pid) };
+  if (working.length) return { st: 'working', pids: working.map(([pid,w]) => w.projectId||pid) };
   const waiting = projects().filter((p) => (p.outputs || []).some((o) => o.role === role && o.status === 'pending'));
   if (waiting.length) return { st: 'waiting', pids: waiting.map((p) => p.id) };
   const failed = projects().filter((p) => p.status === 'failed' && p.lastRun?.roleId === role);
@@ -91,6 +92,7 @@ function agentCard(anchor, role) {
     h('div.agent-pop-head', {}, h('span.agent-face', { style: { '--rc': ROLE_COLOR[role] } }, icon(r.icon, 18)),
       h('div', {}, h('strong', {}, r.name), h('div.muted.small', {}, modelOf(role) || '还没有分配模型'))),
     h('p.small', {}, r.duty),
+    h('button.btn.sm',{type:'button',onclick:()=>scorecard(role)},S.lang==='en'?'Role scorecard':'岗位战绩卡'),
     h('div.menu-title', {}, '最近'),
     log.length ? h('ul.agent-log', {}, log.map((x) => h('li', {}, h('span', {}, `${x.text}${item(x.pid) ? `　「${item(x.pid).title}」` : ''}`), h('span.muted.small', {}, fmtTime(x.at)))))
       : h('p.muted.small', {}, '这次打开页面后还没干过活。'),
@@ -106,7 +108,7 @@ export function renderSprites(layer, worldPoint, cardBox, k) {
     if (!work.has(pid) || work.get(pid).role !== sp.role) { flyHome(sp, worldPoint); sprites.delete(pid); }
   }
   for (const [pid, w] of work) {
-    const box = cardBox(pid);
+    const box = cardBox(w.projectId||pid);
     if (!box) continue;
     let sp = sprites.get(pid);
     const target = { x: box.x + box.w - 22, y: box.y - 30 };
@@ -119,7 +121,7 @@ export function renderSprites(layer, worldPoint, cardBox, k) {
       sp = { el, role: w.role, step: 0 };
       sprites.set(pid, sp);
       requestAnimationFrame(() => requestAnimationFrame(() => { el.style.left = `${target.x}px`; el.style.top = `${target.y}px`; }));
-      sp.timer = setInterval(() => { sp.step++; paint(sp, work.get(pid)); }, 1300);
+      sp.timer = setInterval(() => { paint(sp, work.get(pid)); }, 1300);
     } else {
       sp.el.style.left = `${target.x}px`;
       sp.el.style.top = `${target.y}px`;
@@ -136,7 +138,7 @@ function paint(sp, w) {
   sp.el.classList.toggle('failed', w.phase === 'failed');
   if (w.phase === 'done') bubble.textContent = `✓ ${t(w.label || '完成')}，${t('等你确认')}`;
   else if (w.phase === 'failed') bubble.textContent = `✗ ${t('失败了')}`;
-  else { const steps = STEPS[w.role] || ['思考中']; bubble.textContent = `${t(steps[sp.step % steps.length])}…`; }
+  else { bubble.textContent=(S.lang==='en'?'Waiting for model · ':'等待模型响应 · ')+Math.max(0,Math.round((Date.now()-w.at)/1000))+'s'; }
 }
 
 function flyHome(sp, worldPoint) {

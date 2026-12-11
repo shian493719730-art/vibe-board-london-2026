@@ -1,3 +1,4 @@
+import {openNativeCodex} from './native-codex.js';
 import {h,clear,modal,toast,uid} from './ui.js';
 import {canUseCompanion} from '../../shared/companion-session.js';
 import {S,canEdit,newProject,newNote,ls} from './store.js';
@@ -7,9 +8,10 @@ import {mt} from './model-team.js';
 import {startActivity,logActivity,finishActivity,openActivity} from './activity.js';
 const LOCAL='http://127.0.0.1:49382';
 let connection=null;
-export function companionStatus(){return {connected:canUseCompanion(connection,S.user?.id,S.board?.id),expiresAt:connection?.expiresAt,board:connection?.board};}
-function connect(){
- if(companionStatus().connected)return Promise.resolve(connection);
+export function companionStatus(){return {connected:canUseCompanion(connection,S.user?.id,S.board?.id),expiresAt:connection?.expiresAt,board:connection?.board,localSpeech:connection?.scopes?.includes('speech:local-whisper')===true};}
+export function transcribeCompanion(payload){if(!companionStatus().connected||!companionStatus().localSpeech)throw Error('Enable local Whisper in the companion scope first.');return connection.request('speech',payload);}
+export function connectCompanion(requestCodex=false){
+ if(companionStatus().connected&&(!requestCodex||connection.scopes?.includes('codex:selected-thread')))return Promise.resolve(connection);
  if(!S.user||S.repo?.kind!=='cloud'||!canEdit())return Promise.reject(Error(mt('Sign in and open a cloud board as an owner or editor first.','请先登录，并以所有者或编辑者身份打开云端画板。')));
  const userId=S.user.id,boardId=S.board.id,boardName=S.board.name;const nonce=crypto.randomUUID().replaceAll('-','');const popup=window.open(LOCAL+'/companion/?session='+nonce+'#'+nonce,'vibe-companion','width=780,height=650');
  if(!popup)return Promise.reject(Error(mt('Allow this site to open its local companion window.','请允许打开本机接力窗口。')));
@@ -19,8 +21,8 @@ function connect(){
   const listener=async e=>{
    if(e.origin!==LOCAL||e.source!==popup||!e.data?.vibeCompanion||e.data.nonce!==nonce)return;
    const d=e.data;
-   if(d.type==='ready'){const session=(await client().auth.getSession()).data.session;if(!session||session.user.id!==userId||S.board?.id!==boardId)return;popup.postMessage({vibeCompanion:true,nonce,type:'hello',access:session.access_token,email:S.user.email,board:boardId,boardName},LOCAL);}
-   if(d.type==='paired'){complete=true;clearTimeout(timer);const active={popup,paired:true,user:userId,board:boardId,expiresAt:d.expiresAt,request(command,input){
+   if(d.type==='ready'){const session=(await client().auth.getSession()).data.session;if(!session||session.user.id!==userId||S.board?.id!==boardId)return;popup.postMessage({vibeCompanion:true,nonce,type:'hello',access:session.access_token,email:S.user.email,board:boardId,boardName,requestCodex},LOCAL);}
+   if(d.type==='paired'){complete=true;clearTimeout(timer);const active={popup,paired:true,user:userId,board:boardId,expiresAt:d.expiresAt,scopes:d.scope,request(command,input){
     if(!canUseCompanion(active,S.user?.id,S.board?.id))return Promise.reject(Error('Reconnect the local companion for this board'));
     return new Promise((resolve,reject)=>{const id=uid('cmd_'),timeout=setTimeout(()=>{pending.delete(id);reject(Error('Computer action timed out'));},70000);pending.set(id,{resolve,reject,timeout});popup.postMessage({vibeCompanion:true,nonce,type:'command',id,command,input},LOCAL);});
    }};connection=active;resolve(active);}
@@ -47,7 +49,7 @@ export function openComputer(onImported){
  }
  async function decide(approve){try{const r=await conn.request('action',{action:'confirm',ticket:confirmTicket,approve});confirmTicket=null;clear(confirmation);show(r);await log(approve?mt('User confirmed the simulation','本人已确认模拟操作'):mt('User cancelled the action','本人取消操作'));if(approve&&autoResume)await automate();else if(!approve){autoResume=false;await finishActivity(runId,'stopped');}}catch(e){fail(e);}}
  function fail(e){status.textContent=e.message;logActivity(runId,'computer.failed',e.message);toast(e.message,'error');working=false;}
- async function ensure(){if(!conn){status.textContent=mt('Confirm the local scope in the companion window…','请在本机接力窗口确认范围…');conn=await connect();runId=await startActivity('computer',mt('Resume application · visible browser rehearsal','简历投递 · 可见浏览器演练'));await log(mt('Local companion connected','本机接力已连接'),{expiresAt:conn.expiresAt,scope:'fictional-application:keyboard-mouse'});status.textContent=mt('Connected. Open the fictional form to begin.','已连接，请打开虚构申请表。');}return conn;}
+ async function ensure(){if(!conn){status.textContent=mt('Confirm the local scope in the companion window…','请在本机接力窗口确认范围…');conn=await connectCompanion();runId=await startActivity('computer',mt('Resume application · visible browser rehearsal','简历投递 · 可见浏览器演练'));await log(mt('Local companion connected','本机接力已连接'),{expiresAt:conn.expiresAt,scope:'fictional-application:keyboard-mouse'});status.textContent=mt('Connected. Open the fictional form to begin.','已连接，请打开虚构申请表。');}return conn;}
  async function automate(){
   if(working)return;working=true;stopped=false;autoResume=true;
   try{await ensure();const grant=await api.relayStatus();if(!grant.paired)throw Error(mt('Enable model calls on the Access page first.','请先在授权页启用模型调用。'));
@@ -76,6 +78,6 @@ export function openComputer(onImported){
  const button=(en,zh,fn)=>h('button.btn',{type:'button',onclick:()=>Promise.resolve(fn()).catch(fail)},mt(en,zh));
  frame.onclick=e=>{const r=frame.getBoundingClientRect();action({action:'click',x:Math.round((e.clientX-r.left)*frame.naturalWidth/r.width),y:Math.round((e.clientY-r.top)*frame.naturalHeight/r.height)}).catch(fail);frame.focus();};
  frame.onkeydown=e=>{if(['Tab','Enter','Escape','Backspace','Delete','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();action({action:'key',key:e.shiftKey&&e.key==='Tab'?'Shift+Tab':e.key}).catch(fail);}};
- const m=modal({title:mt('Computer · visible local relay','网页控制 · 可见本机接力'),wide:true,body:h('div.computer-layout',{},h('section',{},status,h('div.computer-toolbar',{},button('Connect companion','连接本机接力',ensure),button('Import Codex project','接续 Codex 项目',importCodex),button('Open test form','打开测试表单',async()=>{await ensure();await action({action:'open'});}),button('Run AI rehearsal','AI 自动演练',automate),button('Refresh screenshot','刷新截图',()=>action({action:'snapshot'})),button('Pause','暂停',()=>{stopped=true;return action({action:'pause'});}),button('Resume','继续',()=>action({action:'resume'})),button('Stop','停止',async()=>{stopped=true;autoResume=false;await action({action:'stop'});await finishActivity(runId,'stopped');}),button('Execution details','执行详情',()=>openActivity(runId))),screen,h('div.computer-toolbar',{},text,button('Type text','输入文字',()=>action({action:'type',text:text.value})),button('Tab','Tab',()=>action({action:'key',key:'Tab'})),button('Enter','回车',()=>action({action:'key',key:'Enter'})),button('Scroll down','向下滚动',()=>action({action:'scroll',dy:500})),button('Scroll up','向上滚动',()=>action({action:'scroll',dy:-500}))),confirmation),h('aside',{},h('h3',{},mt('What happened','发生了什么')),events)),className:'computer-modal',onClose:()=>{stopped=true;autoResume=false;if(runId&&!ended)finishActivity(runId,'stopped');}});
+ const m=modal({title:mt('Computer · visible local relay','网页控制 · 可见本机接力'),wide:true,body:h('div.computer-layout',{},h('section',{},status,h('div.computer-toolbar',{},button('Connect companion','连接本机接力',ensure),button('Live Codex conversation','真实 Codex 会话',openNativeCodex),button('Import Codex project','接续 Codex 项目',importCodex),button('Open test form','打开测试表单',async()=>{await ensure();await action({action:'open'});}),button('Run AI rehearsal','AI 自动演练',automate),button('Refresh screenshot','刷新截图',()=>action({action:'snapshot'})),button('Pause','暂停',()=>{stopped=true;return action({action:'pause'});}),button('Resume','继续',()=>action({action:'resume'})),button('Stop','停止',async()=>{stopped=true;autoResume=false;await action({action:'stop'});await finishActivity(runId,'stopped');}),button('Execution details','执行详情',()=>openActivity(runId))),screen,h('div.computer-toolbar',{},text,button('Type text','输入文字',()=>action({action:'type',text:text.value})),button('Tab','Tab',()=>action({action:'key',key:'Tab'})),button('Enter','回车',()=>action({action:'key',key:'Enter'})),button('Scroll down','向下滚动',()=>action({action:'scroll',dy:500})),button('Scroll up','向上滚动',()=>action({action:'scroll',dy:-500}))),confirmation),h('aside',{},h('h3',{},mt('What happened','发生了什么')),events)),className:'computer-modal',onClose:()=>{stopped=true;autoResume=false;if(runId&&!ended)finishActivity(runId,'stopped');}});
  return m;
 }

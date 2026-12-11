@@ -48,7 +48,7 @@ export function modelsView(go) {
       })) : null);
   };
   const load = async (refresh) => {
-    try { data = await api.models(refresh); S.modelProviders=data.providers; S.assignment=data.assignment; } catch (e) { clear(box, h('div.alert.bad', {}, e.message)); return; }
+    try { data = await api.models(refresh); S.modelProviders=data.providers; S.assignment=data.assignment;S.reliability=data.reliability; } catch (e) { clear(box, h('div.alert.bad', {}, e.message)); return; }
     render();
   };
   load(false);

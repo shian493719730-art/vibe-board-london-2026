@@ -1,3 +1,5 @@
+import {roleMessages} from '../shared/role-packets.js';
+import {taskSheets,qualityReport,modelVendor} from '../shared/quality.js';
 import {resolveRole,validateRoleOutput} from '../shared/custom-roles.js';
 import { AI_ROLES, STAGE_BY_ID } from '../shared/roles.js';
 import { parseJson, HttpError } from './openai.js';
@@ -31,65 +33,23 @@ function findTaskSheets(ctx) {
   return sheets;
 }
 
-export function buildMessages(roleId, ctx = {}) {
-  const role = resolveRole(roleId, ctx.customRole);
-  if (!role) throw new HttpError(400, `未知岗位：${roleId}`);
-  const p = ctx.project || {};
-  const parts = [];
-
-  if (roleId === 'orchestrator') {
-    parts.push('## 画板上的项目');
-    parts.push(clip(ctx.board?.projects || [], MAX / 2));
-    parts.push('## 连线与交接状态');
-    parts.push(clip(ctx.board?.links || [], MAX / 4));
-  } else {
-    parts.push(`## 当前项目\n标题：${p.title || '（未命名）'}\n阶段：${STAGE_BY_ID[p.stage]?.name || p.stage || '未设置'}`);
-    if (p.brief) parts.push(`## 项目说明\n${clip(p.brief, 8000)}`);
-    if (p.members?.length) {
-      parts.push(`## 成员\n${p.members.map((m) => `- ${m.name}（${m.kind === 'ai' ? 'AI' : '真人'}，${m.roleName || m.role}）`).join('\n')}`);
-    }
-    if (p.retro?.length) parts.push(`## 团队收尾回顾\n${p.retro.map((r) => `- ${r.question} ${r.answer}`).join('\n')}`);
-    const own = (p.outputs || []).filter((o) => o.status === 'confirmed');
-    if (own.length) parts.push(`## 本项目已确认的成果\n${clip(own.map((o) => ({ kind: o.kind, data: o.data })), MAX / 4)}`);
-    const rec = ctx.received || [];
-    if (rec.length) {
-      parts.push('## 用户确认交接给本项目的材料');
-      rec.forEach((h, i) => {
-        parts.push(`### 交接 ${i + 1}：来自「${h.fromTitle || h.from}」\n摘要：${h.summary || '（无）'}`);
-        if (h.outputs?.length) parts.push(clip(h.outputs.map((o) => ({ kind: o.kind, data: o.data })), MAX / 3));
-        if (h.attachments?.length) parts.push(`附件清单：${h.attachments.map((a) => a.name).join('、')}`);
-      });
-    } else if (role.stage !== 'req') {
-      parts.push('## 交接材料\n（本项目还没有收到上游交接）');
-    }
-    if (roleId === 'reviewer') {
-      const sheets = findTaskSheets(ctx);
-      if (!sheets.length) {
-        throw new HttpError(422, '独立验收需要原任务单：请让上游在交接时勾选任务单，或先在本项目放入任务单。');
-      }
-      parts.push(`## 原任务单（验收唯一依据）\n${clip(sheets.map((s) => s.data), MAX / 4)}`);
-    }
-  }
-  if (ctx.instruction) parts.push(`## 本次指令\n${clip(ctx.instruction, 4000)}`);
-
-  return [
-    { role: 'system', content: systemPrompt(role) },
-    { role: 'user', content: parts.join('\n\n') },
-  ];
-}
+export function buildMessages(roleId,ctx={},lang='en'){return roleMessages(roleId,ctx,lang).messages;}
 
 export async function runAgent(env, roleId, ctx, { route, lang } = {}) {
   const definition=resolveRole(roleId,ctx.customRole);
-  if(!route&&roleId.startsWith('custom_')){const catalog=await detect(env);route=catalog.assignment[definition.tier==='fast'?'coordinator':definition.tier==='strong'?'maker':'orchestrator'];}
-  const messages = buildMessages(roleId, ctx);
-  const r = await chat(env, messages, { json: true, task: roleId, route, lang });
+  if(roleId==='maker'&&!taskSheets(ctx).length)throw new HttpError(422,'A confirmed original task sheet is required before production. Preview and confirm the upstream handoff first.');
+  const built=roleMessages(roleId,ctx,lang),messages=built.messages;
+  const makerMap=new Map();for(const o of [...(ctx.project?.outputs||[]),...(ctx.received||[]).flatMap(h=>h.outputs||[])].filter(o=>o.role==='maker'||o.kind==='成果包')){const key=o.id||JSON.stringify(o.data);if(o.model||!makerMap.has(key))makerMap.set(key,o);}const makers=[...makerMap.values()],makerVendors=[...new Set(makers.map(o=>modelVendor(o.model)).filter(Boolean))];
+  if(roleId==='reviewer'&&makers.some(o=>!modelVendor(o.model)))throw new HttpError(422,'The maker model family is unknown. Record a known model route before requesting an independent AI review. Human review remains available.');
+  const r = await chat(env, messages, { json: true, task: roleId,preferredTier:definition.tier, route, lang,projectId:ctx.project?.id,objectIds:built.usedIds,requireKnownVendor:roleId==='reviewer',excludeVendors:roleId==='reviewer'?makerVendors:[],excludeProviders:roleId==='reviewer'?[...new Set([...(ctx.project?.outputs||[]),...(ctx.received||[]).flatMap(h=>h.outputs||[])].filter(o=>o.role==='maker').map(o=>o.provider).filter(Boolean))]:[],validate:text=>{const d=parseJson(text);validateRoleOutput(definition,d);const q=qualityReport(roleId,d,ctx);if(q.issues.length)throw Object.assign(new Error(q.issues.join(' ')),{code:'coverage'});} });
   const data = parseJson(r.text);
   const role = resolveRole(roleId, ctx.customRole);
   validateRoleOutput(role,data);
   return {
     role: roleId,
     kind: role.kind,
-    data,
+    data,inputStats:built.stats,objectIds:built.usedIds,quality:qualityReport(roleId,data,ctx),
+    meterRunId:r.meterRunId,routing:r.routing,redaction:r.redaction,estimatedMicrousd:r.estimatedMicrousd,actualMicrousd:r.actualMicrousd,meterWarning:r.meterWarning,cache:!!r.cache,
     model: r.model,
     provider: r.provider,
     providerName: r.providerName,
@@ -134,6 +94,7 @@ export async function orchestratorChat(env, ctx, { route, lang } = {}) {
   return {
     reply: String(data.reply || '').trim() || '（统筹 AI 没有给出回答）',
     projects: Array.isArray(data.projects) ? data.projects.map(String).slice(0, 12) : [],
+    meterRunId:r.meterRunId,routing:r.routing,redaction:r.redaction,estimatedMicrousd:r.estimatedMicrousd,actualMicrousd:r.actualMicrousd,meterWarning:r.meterWarning,cache:!!r.cache,
     model: r.model, provider: r.provider, providerName: r.providerName, ms: r.ms, usage: r.usage,
   };
 }
@@ -176,10 +137,10 @@ export async function roundtableTurn(env, b = {}, { route, lang } = {}) {
         '规则：',
         '- 从你的岗位视角发言，不超过 80 字，说具体的、能落地的话。',
         '- 如果前面已经有人发言，先点名回应其中一位：赞同、补充、反对或提问。不要重复别人说过的内容。',
-        '- 有不同意见就直说，圆桌的价值在于不同视角。',
+        '- 有不同意见就直说。没有新增观点时 no_addition=true、text 留空；分歧解决时 settled=true，不为凑轮数重复。',
         '- 只依据给出的项目材料和讨论内容，不编造事实。',
         `如需其他岗位接棒，在 next_role 写其岗位 ID，只能从 ${participants.join(', ') || '无'} 中选择；没有需要就留空。不要为了轮流说话而重复内容。`,
-        lang==='en'?'Write the contribution text and names in English. Return only JSON: {"stance":"赞同|补充|反对|提问","to":"role name you respond to, or empty","text":"your contribution in English","next_role":"a nominated role ID, or empty"}':'用简体中文。只输出一个 JSON 对象：{"stance":"赞同|补充|反对|提问","to":"你回应的岗位名，没有就留空","text":"你的发言","next_role":"建议接棒的岗位 ID 或空字符串"}',
+        lang==='en'?'Write the contribution text and names in English. Return only JSON: {"stance":"赞同|补充|反对|提问","to":"role name you respond to, or empty","text":"your contribution in English","next_role":"a nominated role ID, or empty","settled":false,"no_addition":false}':'用简体中文。只输出一个 JSON 对象：{"stance":"赞同|补充|反对|提问","to":"你回应的岗位名，没有就留空","text":"你的发言","next_role":"建议接棒的岗位 ID 或空字符串","settled":false,"no_addition":false}',
       ].join('\n'),
     },
     {
@@ -194,10 +155,11 @@ export async function roundtableTurn(env, b = {}, { route, lang } = {}) {
   const r = await chat(env, messages, { json: true, task: b.role, route, lang, timeoutMs: 60000 });
   const d = parseJson(r.text);
   return {
-    role: b.role, name: role.name,
+    role: b.role, name: role.name,settled:d.settled===true,noAddition:d.no_addition===true,
     stance: STANCES.includes(d.stance) ? d.stance : '补充',
     to: String(d.to || '').slice(0, 20), text: String(d.text || '').trim().slice(0, 400) || '（没有发言）',
     nextRole: participants.includes(d.next_role) && d.next_role !== b.role ? d.next_role : '',
+    meterRunId:r.meterRunId,routing:r.routing,redaction:r.redaction,estimatedMicrousd:r.estimatedMicrousd,actualMicrousd:r.actualMicrousd,meterWarning:r.meterWarning,cache:!!r.cache,
     model: r.model, provider: r.provider, providerName: r.providerName, ms: r.ms,
   };
 }

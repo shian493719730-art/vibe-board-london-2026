@@ -1,0 +1,2 @@
+drop policy if exists roundtable_member_direction on public.execution_events;
+create policy roundtable_member_direction on public.execution_events for insert to authenticated with check(actor_id=auth.uid() and public.is_board_member(board_id) and kind='roundtable.intervention' and length(detail->>'text') between 1 and 1200 and exists(select 1 from public.execution_runs r where r.id=execution_events.run_id and r.board_id=execution_events.board_id and r.kind='roundtable' and r.status='running'));

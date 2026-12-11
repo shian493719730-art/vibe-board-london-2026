@@ -12,4 +12,11 @@ export function validateRole(raw){
 }
 export function resolveRole(id,definition){if(Object.hasOwn(AI_ROLES,id)&&!id.startsWith('custom_'))return AI_ROLES[id];const r=validateRole(definition);if(r.id!==id)throw Error('Role definition does not match');return r;}
 export function installCustomRoles(definitions=[]){for(const id of customIds)delete AI_ROLES[id];customIds.clear();for(const raw of definitions){try{const r=validateRole(raw);AI_ROLES[r.id]=r;customIds.add(r.id);}catch{/* invalid imported definitions are not executable */}}}
-export function validateRoleOutput(role,data){if(!role.id.startsWith('custom_'))return;for(const field of role.fields){if(field.type==='list'?(!Array.isArray(data[field.key])||data[field.key].some(x=>typeof x!=='string')):typeof data[field.key]!=='string')throw Error('Missing or invalid output field: '+field.key);}}
+export function validateRoleOutput(role,data){
+ const validate=(schema,value,path)=>{
+  if(Array.isArray(schema)){if(!Array.isArray(value))throw Error('Expected a list: '+path);for(const row of value)if(schema.length)validate(schema[0],row,path+'[]');}
+  else if(schema&&typeof schema==='object'){if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Expected an object: '+path);for(const [key,type] of Object.entries(schema))validate(type,value[key],path+'.'+key);}
+  else {if(typeof value!=='string')throw Object.assign(Error('Missing or invalid text field: '+path),{code:'format'});if(!role.id.startsWith('custom_')&&schema.includes('|')&&!schema.split('|').includes(value))throw Object.assign(Error('Invalid enum value: '+path+'; use '+schema),{code:'format'});}
+ };
+ validate(role.schema,data,role.id);
+}

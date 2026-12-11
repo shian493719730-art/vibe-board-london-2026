@@ -33,7 +33,7 @@ export async function optimize(env, { prompt, goal = '', projectTitle = '' }, { 
         ...candidates.map((s) => `- id: ${s.id}\n  名称: ${s.title || s.name}\n  说明: ${s.description.slice(0, 220)}`),
       ].filter(Boolean).join('\n'),
     },
-  ], { task: 'prompt', route, lang });
+  ], { task: 'prompt', route, lang,json:true,objectIds:candidates.map(s=>'skill:'+s.id) });
   const intent = parseJson(step1.text);
   const picked = (intent.skills || []).filter((x) => candidates.some((c) => c.id === x.id)).slice(0, 3);
   if (!picked.length) picked.push({ id: core[0]?.id, reason: '模型没有选出有效候选，使用默认的 Prompt 结构方法' });
@@ -65,7 +65,7 @@ export async function optimize(env, { prompt, goal = '', projectTitle = '' }, { 
         ...read.map((r) => `---\nSkill：${r.id}\n正文：\n${r.body.text.slice(0, BODY_LIMIT)}`),
       ].join('\n\n'),
     },
-  ], { task: 'prompt', route, lang });
+  ], { task: 'prompt', route, lang,json:true,objectIds:read.map(r=>'skill:'+r.id),validate:text=>{const value=JSON.parse(text);if(typeof value.optimized_prompt!=='string'||!value.optimized_prompt.trim()||!Array.isArray(value.methods))throw Object.assign(Error('Invalid optimized prompt contract'),{code:'format'});} });
   const result = parseJson(step2.text);
 
   return {

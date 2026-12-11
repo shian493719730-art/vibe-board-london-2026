@@ -1,8 +1,8 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {build} from 'esbuild';
-import {readSSE} from '../web/shared/stream.js';
+import {readSSE} from '../shared/stream.js';
 const compiled=await build({entryPoints:[new URL('../src/index.js',import.meta.url).pathname],write:false,bundle:true,format:'esm',platform:'node',logLevel:'silent'});
 const worker=(await import('data:text/javascript;base64,'+Buffer.from(compiled.outputFiles[0].text).toString('base64'))).default;
-const env={SUPABASE_URL:'https://fixture.invalid',SUPABASE_PUBLISHABLE_KEY:'fixture-public-key',MODEL_KEYS_JSON:JSON.stringify({'official-openai':'fictional-key'})};
+const env={SUPABASE_URL:'https://fixture.invalid',SUPABASE_PUBLISHABLE_KEY:'fixture-public-key',MODEL_POLICY_SIGNING_KEY:'fictional-signing-key',MODEL_KEYS_JSON:JSON.stringify({'official-openai':'fictional-key'})};
 const board='00000000-0000-4000-8000-000000000001';
 test('hosted coordinator preserves auth, consent, membership and read-only streaming boundaries',async()=>{
  const original=globalThis.fetch;let role='owner',consent=true,providerCalls=0;
@@ -10,6 +10,8 @@ test('hosted coordinator preserves auth, consent, membership and read-only strea
   url=String(url);const json=value=>new Response(JSON.stringify(value),{headers:{'content-type':'application/json'}});
   if(url.startsWith(env.SUPABASE_URL+'/auth/'))return json({id:'fixture-user'});
   if(url.includes('/model_consents?'))return json(consent?[{scopes:['model:invoke'],expires_at:new Date(Date.now()+60000).toISOString()}]:[]);
+  if(url.includes('/rpc/workspace_runtime'))return json({boardPolicy:{},orgPolicy:{},policyRevision:'fixture',runs:[],feedback:[]});
+  if(url.includes('/rpc/workspace_meter')){const m=JSON.parse(JSON.parse(options.body).p_message);assert.ok(!m.access);return json({id:m.runId,status:m.op==='reserve'?'reserved':m.status});}
   if(url.includes('/board_members?'))return json(role?[{role}]:[]);
   if(url.startsWith('https://api.openai.com/v1/')){
    providerCalls++;const sent=JSON.parse(options.body);assert.equal(sent.stream,true);assert.equal(sent.model,'gpt-4.1');

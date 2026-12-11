@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {parseComputerAction,planComputer} from '../web/shared/computer.js';
+import {parseComputerAction,planComputer} from '../shared/computer.js';
 import {createCompanionDriver} from '../companion-driver.mjs';
 test('computer planner accepts only fixture fields and buttons',async()=>{
  assert.throws(()=>parseComputerAction({action:'evaluate',reason:'run code'}));

@@ -8,7 +8,7 @@ export const STAGES = [
 
 export const STAGE_BY_ID = Object.fromEntries(STAGES.map((s) => [s.id, s]));
 
-// 七个 AI 岗位共用一个模型接入，各自有职责、边界和输出格式。
+// AI 岗位使用共享模型目录，每个岗位可独立绑定或由策略自动分配。
 export const AI_ROLES = {
   analyst: {
     id: 'analyst', name: '业务分析', stage: 'req', kind: '任务单', icon: 'analyst',

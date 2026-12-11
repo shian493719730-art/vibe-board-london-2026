@@ -8,7 +8,7 @@ import { t } from './i18n.js';
 import {mt} from './model-team.js';
 
 const ROLE_NAME = { owner: '所有者', editor: '编辑者', reviewer: '审阅者' };
-export const roleName = (r) => ROLE_NAME[r] || r;
+export const roleName = (r) => (S.lang==='en'?{owner:'Owner',editor:'Editor',reviewer:'Reviewer'}[r]:ROLE_NAME[r]) || r;
 
 // ---------- 讨论 ----------
 export function discussionList(projectId, scope) {
@@ -106,10 +106,11 @@ export function teamDrawer(refresh) {
 
   if (isOwner()) {
     const roleSel = h('select.select', { 'aria-label': '邀请的权限', tip: '受邀者接受邀请后得到的权限' }, h('option', { value: 'reviewer' }, '审阅者：查看材料、留言、记录决定'), h('option', { value: 'editor' }, '编辑者：还可以修改并发布画板'));
+    const mentor=h('select.select',{'aria-label':S.lang==='en'?'Human mentor':'真人导师'},S.members.filter(m=>['owner','editor'].includes(m.role)).map(m=>h('option',{value:m.user_id},m.display_name||m.email))),assignment=h('input.input',{maxlength:300,'aria-label':S.lang==='en'?'New teammate responsibility':'新成员负责什么',placeholder:S.lang==='en'?'Their first responsibility':'新成员首先负责什么'});
     const out = h('div');
-    box.append(h('h4.sub', {}, '邀请成员'), h('div.inline-form', {}, roleSel, h('button.btn.primary.sm', { type: 'button', tip: '生成一次性邀请链接，24 小时内有效，只能使用一次', onclick: async () => {
+    box.append(h('h4.sub', {}, '邀请成员'),h('label',{},S.lang==='en'?'Human mentor':'真人导师',mentor),assignment, h('div.inline-form', {}, roleSel, h('button.btn.primary.sm', { type: 'button', tip: '生成一次性邀请链接，24 小时内有效，只能使用一次', onclick: async () => {
       try {
-        const inv = await S.repo.createInvite(S.board.id, roleSel.value);
+        const inv = await S.repo.createInvite(S.board.id, roleSel.value,mentor.value,assignment.value);
         const link = `${location.origin}${location.pathname}#invite=${inv.token}`;
         const input = h('input.input.mono', { value: link, readOnly: true, tip: '把这个链接发给要邀请的人', onfocus: (e) => e.target.select() });
         clear(out, h('div.alert', {}, h('p', {}, `${roleName(inv.role)}邀请链接，只能使用一次，${fmtTime(inv.expires_at)} 前有效。这个链接只显示这一次。`), input,
@@ -137,24 +138,26 @@ export function teamDrawer(refresh) {
 // ---------- 登录 ----------
 export function openLogin(onDone) {
  if(!S.config.supabaseUrl){toast('本机服务没有配置 Supabase，请在 .env 中填写后重启。','error');return;}
- let mode='email',sentTo='',login;
+ let mode='email',sentTo='',phoneSentTo='',login;
+ const phone=h('input.input',{type:'tel',autocomplete:'tel',placeholder:'+44…','aria-label':mt('Phone number','手机号码'),hidden:true});
+ const sms=h('input.input',{inputmode:'numeric',autocomplete:'one-time-code',maxlength:10,'aria-label':mt('SMS code','短信验证码'),hidden:true});
  const email=h('input.input',{type:'email',autocomplete:'email',placeholder:'name@example.com','aria-label':'邮箱',autofocus:true});
  const pass=h('input.input',{type:'password',autocomplete:'current-password',placeholder:'至少 6 位','aria-label':'密码',hidden:true});
  const code=h('input.input.mono',{inputmode:'numeric',autocomplete:'one-time-code',maxlength:10,placeholder:mt('Email sign-in','邮箱登录'),'aria-label':mt('Email sign-in','邮箱登录'),hidden:true});
  const name=h('input.input',{placeholder:mt('Display name','显示名称'),'aria-label':'显示名称',hidden:true});
  const msg=h('p',{role:'status'});
- const modes=h('div.inline-form',{},[['email',mt('Email sign-in','邮箱登录')],['password',mt('Password','密码')],['signup',mt('Create with password','密码注册')]].map(([value,label])=>h('button.btn.sm',{type:'button',onclick:()=>{mode=value;pass.hidden=value==='email';code.hidden=value!=='email'||!sentTo;name.hidden=value!=='signup';clear(msg);}},label)));
+ const modes=h('div.inline-form',{},[['phone',mt('Phone / SMS','手机 / 短信')],['email',mt('Email sign-in','邮箱登录')],['password',mt('Password','密码')],['signup',mt('Create with password','密码注册')]].map(([value,label])=>h('button.btn.sm',{type:'button',onclick:()=>{if(value==='phone'&&!S.config.authSettings?.phone){clear(msg,mt('Phone sign-in is not enabled in this Supabase project. Use email.','此 Supabase 项目尚未启用短信登录，请使用邮箱。'));return;}mode=value;email.hidden=value==='phone';phone.hidden=value!=='phone';sms.hidden=value!=='phone'||!phoneSentTo;pass.hidden=['email','phone'].includes(value);code.hidden=value!=='email'||!sentTo;name.hidden=value!=='signup';clear(msg);}},label)));
  const send=h('button.btn',{type:'button',onclick:async e=>{
   if(!email.validity.valid||!email.value.trim()){clear(msg,mt('Enter a valid email address.','请输入有效邮箱。'));return;}
   const busyButton=e.currentTarget;busyButton.disabled=true;
   try{await (await import('./cloud.js')).sendEmailCode(email.value.trim());sentTo=email.value.trim();code.hidden=false;clear(msg,mt('Check your inbox for the code or sign-in link.','请到邮箱查看验证码或登录链接。'));code.focus();}
   catch(err){clear(msg,h('span.warn-text',{},err.message));}finally{busyButton.disabled=false;}
  }},mt('Send sign-in email','发送登录邮件'));
- login=modal({title:'登录团队空间',body:h('div.form',{},modes,email,send,pass,code,name,msg),actions:[{label:'取消'},{label:'继续',primary:true,keepOpen:true,onClick:async(e,close)=>{
+ login=modal({title:'登录团队空间',body:h('div.form',{},modes,email,phone,send,pass,code,sms,name,msg,h('div.inline-form',{},...(S.config.authSettings?.providers||[]).map(p=>h('button.btn',{type:'button',disabled:!p.enabled,onclick:async()=>{const c=(await import('./cloud.js')).client();const r=await c.auth.signInWithOAuth({provider:p.id,options:{redirectTo:location.origin+location.pathname}});if(r.error)clear(msg,r.error.message);}},p.label))),h('p.muted.small',{},mt('Feishu / DingTalk use a configured Supabase custom OAuth/OIDC provider. Enterprise SSO requires your organization’s enabled provider; this workspace currently uses email sign-in.','飞书 / 钉钉通过 Supabase 已配置的自定义 OAuth/OIDC 接入。企业登录需组织启用对应提供商，本工作空间当前使用邮箱登录。'))),actions:[{label:'取消'},{label:'继续',primary:true,keepOpen:true,onClick:async(e,close)=>{
   const busyButton=e.currentTarget;busyButton.disabled=true;
   try{
    const cloud=await import('./cloud.js');
-   if(mode==='email'){
+   if(mode==='phone'){if(!S.config.authSettings?.phone)throw Error('Phone sign-in is not enabled.');if(!/^\+[1-9]\d{7,14}$/.test(phone.value.trim()))throw Error('Use an E.164 phone number, for example +44…');const c=cloud.client();if(phoneSentTo!==phone.value.trim()){const r=await c.auth.signInWithOtp({phone:phone.value.trim()});if(r.error)throw r.error;phoneSentTo=phone.value.trim();sms.hidden=false;clear(msg,mt('Enter the SMS code.','请输入短信验证码。'));return;}const r=await c.auth.verifyOtp({phone:phoneSentTo,token:sms.value.trim(),type:'sms'});if(r.error)throw r.error;}else if(mode==='email'){
     if(!sentTo){await cloud.sendEmailCode(email.value.trim());sentTo=email.value.trim();code.hidden=false;clear(msg,mt('Open the sign-in link in your inbox. If the email includes a code, enter it here.','请打开邮件中的登录链接；如果邮件包含验证码，也可以在这里输入。'));return;}
     if(email.value.trim()!==sentTo){clear(msg,mt('Email changed. Send a new code first.','邮箱已修改，请先重新发送验证码。'));return;}
     await cloud.verifyEmailCode(sentTo,code.value.trim());
@@ -286,7 +289,7 @@ export function authView() {
   const relayBox = h('section.auth-card');
   const oa = h('section.auth-card');
   const browserRelay=h('section.auth-card');
-  import('./computer.js').then(({companionStatus,openComputer})=>{const draw=()=>{const d=companionStatus();clear(browserRelay,h('header.auth-head',{},icon('globe',20),h('h3',{},mt('Local browser relay','本机网页接力'))),h('p',{},d.connected?mt('Connected to this board','已连接当前画板'):mt('Not connected','未连接')),h('p.muted',{},mt('Scope: fictional application test browser, keyboard and mouse; selected Codex handoff.','范围：虚构申请测试浏览器、键盘和鼠标；所选 Codex 接续材料。')),d.connected?h('p.muted.small',{},mt('Expires: ','有效至：')+fmtTime(d.expiresAt)):null,h('button.btn',{type:'button',onclick:()=>openComputer()},mt('Open computer controls','打开网页控制')),h('p.muted.small',{},mt('Connect and disconnect in the local companion window. Final submissions stop for confirmation.','在本机伴侣窗口连接或撤回授权。最终提交前会停下来等待确认。')));};draw();window.addEventListener('focus',draw,{once:true});});
+  import('./computer.js').then(({companionStatus,openComputer})=>{const draw=()=>{const d=companionStatus();clear(browserRelay,h('header.auth-head',{},icon('globe',20),h('h3',{},mt('Local browser relay','本机网页接力'))),h('p',{},d.connected?mt('Connected to this board','已连接当前画板'):mt('Not connected','未连接')),h('p.muted',{},mt('Choose a 30-minute scope in the companion: the isolated test browser, or the selected Codex conversation for real tasks and its keyboard/mouse tools. Imported material is selected manually.','在伴侣窗口选择 30 分钟范围：独立测试浏览器，或指定 Codex 会话的真实任务与键鼠工具；接续材料由本人选择。')),d.connected?h('p.muted.small',{},mt('Expires: ','有效至：')+fmtTime(d.expiresAt)):null,h('button.btn',{type:'button',onclick:()=>openComputer()},mt('Open computer controls','打开网页控制')),h('p.muted.small',{},mt('Connect and disconnect in the local companion window. Final submissions stop for confirmation.','在本机伴侣窗口连接或撤回授权。最终提交前会停下来等待确认。')));};draw();window.addEventListener('focus',draw,{once:true});});
   renderSupa(supa);
   renderRelay(relayBox);
   renderOpenAI(oa);

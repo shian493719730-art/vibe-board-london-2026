@@ -18,11 +18,12 @@ export function saveThread(thread){
   next.finally(()=>{if(saves.get(thread.id)===next)saves.delete(thread.id);}).catch(()=>{});return next;
 }
 async function writeThread(thread){
-  thread.updated_at=new Date().toISOString();thread.syncError=null;await localPut(thread);
+  thread.updated_at=new Date().toISOString();thread.syncError=null;if(thread.queued)thread.synced=false;await localPut(thread);
+  if(thread.queued)return thread;
   if(!thread.created_by||thread.created_by!==S.user?.id||thread.board_id!==S.board?.id||S.repo?.kind!=='cloud')return thread;
   const c=client();if(!c)return thread;
   try{
-    const {error}=await c.from('vibe_threads').upsert({id:thread.id,board_id:thread.board_id,created_by:thread.created_by,title:thread.title,visibility:thread.visibility,pinned:thread.pinned,updated_at:thread.updated_at});if(error)throw error;
+    const {error}=await c.from('vibe_threads').upsert({id:thread.id,board_id:thread.board_id,created_by:thread.created_by,title:thread.title,visibility:thread.visibility,pinned:thread.pinned,model_route:thread.modelRoute||null,collaboration_mode:thread.collaborationMode||'auto',updated_at:thread.updated_at});if(error)throw error;
     if(thread.messages.length){const {error:e}=await c.from('vibe_messages').upsert(thread.messages.map((m,position)=>({id:m.id,thread_id:thread.id,created_by:thread.created_by,position,role:m.role,parts:m,created_at:m.at})));if(e)throw e;}
     thread.synced=true;await localPut(thread);
   }catch(e){thread.synced=false;thread.syncError=e.message;await localPut(thread);}
@@ -36,7 +37,7 @@ export async function loadThreads(){
     else if(data?.length){
       const {data:msgs,error:me}=await client().from('vibe_messages').select('*').in('thread_id',data.map(t=>t.id)).order('position');
       if(me)error=me.message;
-      else for(const remote of data){const cached=all.find(x=>x.id===remote.id);if(cached&&!cached.synced&&cached.updated_at>remote.updated_at)continue;const t={...remote,scope:key,synced:true,messages:(msgs||[]).filter(m=>m.thread_id===remote.id).map(m=>m.parts)};await localPut(t);all=[t,...all.filter(x=>x.id!==t.id)];}
+      else for(const remote of data){const cached=all.find(x=>x.id===remote.id);if(cached&&!cached.synced&&cached.updated_at>remote.updated_at)continue;const t={...remote,modelRoute:remote.model_route||null,collaborationMode:remote.collaboration_mode||'auto',scope:key,synced:true,messages:(msgs||[]).filter(m=>m.thread_id===remote.id).map(m=>m.parts)};await localPut(t);all=[t,...all.filter(x=>x.id!==t.id)];}
       // A team thread can become private or access can be revoked. Do not show stale shared caches.
       all=all.filter(t=>t.created_by===owner||data.some(r=>r.id===t.id));
     }else all=all.filter(t=>t.created_by===owner);
@@ -49,3 +50,10 @@ export async function loadThreads(){
   return {threads:all.sort((a,b)=>Number(b.pinned)-Number(a.pinned)||b.updated_at.localeCompare(a.updated_at)).slice(0,200),error};
 }
 export function watchThreads(fn){const c=client();if(!c||S.repo?.kind!=='cloud'||!S.board)return ()=>{};const channel=c.channel('vibe-threads:'+S.board.id+':'+crypto.randomUUID()).on('postgres_changes',{event:'*',schema:'public',table:'vibe_threads',filter:'board_id=eq.'+S.board.id},fn).subscribe();return ()=>c.removeChannel(channel);}
+export async function deleteThread(thread){
+ if(thread.created_by&&thread.created_by!==S.user?.id)throw Error('Only the author can delete this conversation');
+ await (saves.get(thread.id)||Promise.resolve()).catch(()=>{});
+ if(S.repo?.kind==='cloud'){const {error}=await client().from('vibe_threads').delete().eq('id',thread.id).eq('created_by',S.user.id);if(error)throw error;}
+ const d=await db();if(d)await new Promise((resolve,reject)=>{const tx=d.transaction('threads','readwrite');tx.objectStore('threads').delete(thread.id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
+ const all=ls.get('vibe:threads:'+thread.scope,[]);ls.set('vibe:threads:'+thread.scope,all.filter(t=>t.id!==thread.id));
+}

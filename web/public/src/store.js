@@ -22,6 +22,7 @@ export const S = {
   discussions: [],
   handoffs: [],
   members: [],
+  questions: [], notifications: [], onboarding: [],
   pullNotice: null,
   conflict: null,
   running: new Map(), // projectId -> {roleId, instruction}
@@ -34,7 +35,7 @@ const listeners = new Set();
 export function on(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 export function emit(reason = 'doc') { for (const fn of listeners) fn(reason); }
 
-export const canEdit = () => !S.previewing && (!S.board || S.board.role === 'owner' || S.board.role === 'editor');
+export const canEdit = () => !S.previewing && !S.displayMode && (!S.board || S.board.role === 'owner' || S.board.role === 'editor');
 export const isOwner = () => !S.board || S.board.role === 'owner';
 
 // ---------- 文档修改与历史 ----------

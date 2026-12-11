@@ -1,0 +1,13 @@
+export function modelVendor(id=''){
+ const s=id.toLowerCase();for(const [vendor,re] of [['anthropic',/claude|opus|sonnet|haiku/],['openai',/gpt|o[134](?:-|$)|codex|astra/],['google',/gemini|gemma/],['deepseek',/deepseek/],['alibaba',/qwen|qwq/],['moonshot',/kimi|moonshot/],['xai',/grok/],['meta',/llama/],['mistral',/mistral|mixtral/]])if(re.test(s))return vendor;return null;
+}
+export function taskSheets(ctx){return [...(ctx.project?.outputs||[]),...(ctx.received||[]).flatMap(h=>h.outputs||[])].filter(o=>(o.kind==='任务单'||o.role==='analyst')&&(!o.status||o.status==='confirmed'));}
+export function qualityReport(role,data,ctx){
+ const sheets=taskSheets(ctx),criteria=[...new Set(sheets.flatMap(s=>(s.data?.checklist||[]).map(c=>c.id)))];const issues=[];
+ if(role==='analyst'){const ids=(data.checklist||[]).map(c=>c.id);if(!ids.length||new Set(ids).size!==ids.length)issues.push('Task-sheet criteria must have unique IDs.');}
+ if(role==='maker'&&criteria.length){const coverage=new Set((data.deliverables||[]).flatMap(d=>d.covers||[])),checks=new Set((data.self_check||[]).map(c=>c.id));for(const id of criteria)if(!checks.has(id))issues.push('Missing self-check: '+id);for(const id of coverage)if(!criteria.includes(id))issues.push('Unknown acceptance criterion: '+id);}
+ if(role==='reviewer'&&criteria.length){const ids=(data.results||[]).map(r=>r.id);for(const id of criteria)if(!ids.includes(id))issues.push('Missing acceptance verdict: '+id);if(ids.some(id=>!criteria.includes(id))||new Set(ids).size!==ids.length)issues.push('Review criteria must match the original task sheet.');if((data.results||[]).some(r=>!r.evidence?.trim()))issues.push('Every verdict needs evidence.');}
+ if(role==='reviewer'&&data.conclusion==='通过'&&(data.results||[]).some(r=>r.verdict!=='通过'))issues.push('A passing conclusion requires every original criterion to pass.');
+ const unresolved=(data.open_questions||[]).length;return {schema:'passed',coverage:criteria.length?{expected:criteria.length,issues:issues.length}:null,issues,confidence:issues.length?'low':unresolved?'medium':'high',confidenceBasis:'Mechanical schema and coverage checks; semantic accuracy and decision consistency require human review.',humanReviewRequired:true};
+}
+export function editRatio(before,after){const a=JSON.stringify(before),b=JSON.stringify(after);let prefix=0,suffix=0;while(prefix<Math.min(a.length,b.length)&&a[prefix]===b[prefix])prefix++;while(suffix<Math.min(a.length,b.length)-prefix&&a[a.length-1-suffix]===b[b.length-1-suffix])suffix++;return (Math.max(a.length,b.length)-prefix-suffix)/Math.max(1,a.length,b.length);}

@@ -1,15 +1,17 @@
+import {previewRuns} from './runtime-settings.js';
+import {learn} from './first-steps.js';
 // AI 圆桌：不再是一个人对一个模型的聊天框，而是一桌 agent。
 // 每个座位是一个岗位，用它自己分到的模型（可能是 GPT、Claude、DeepSeek……），轮流发言、点名回应，最后统筹总结。
-import {startActivity,logActivity,finishActivity,openActivity} from './activity.js';
+import {watchRoundtableDirections,startActivity,logActivity,finishActivity,openActivity} from './activity.js';
 import { h, icon, clear, modal, toast } from './ui.js';
 import { AI_ROLES } from '../../shared/roles.js';
 import { S, emit, item, projects, canEdit } from './store.js';
-import { api } from './api.js';
+import { api,routeFor } from './api.js';
 import { buildContext } from './work.js';
 import { ROLE_COLOR, modelOf } from './agents-ui.js';
 import { t } from './i18n.js';
 import {mt,modelMeta} from './model-team.js';
-import {effectiveRoute,modelBadge} from './model-badges.js';
+import {effectiveRoute,modelBadge,modelGlyph} from './model-badges.js';
 import {openLogin,go as navigate} from './views.js';
 import {ROUND_TABLE_ROLES,matchParticipants,discussionAccess,conductDiscussion} from '../../shared/roundtable.js';
 
@@ -49,7 +51,7 @@ export function openRoundtable(projectId, options={}) {
  const rounds=h('select.select',{'aria-label':'轮数'},(options.small?[1,2]:[1,2,3]).map(n=>h('option',{value:n,selected:n===1},`${n} 轮`)));
  const auto=h('input',{type:'checkbox',checked:true,'aria-label':mt('Auto-match speakers','自动匹配发言 AI')});
  const seats=h('div.seat-picks'),why=h('div.rt-match-reasons'),notice=h('div',{role:'status'});
- let manual=[...DEFAULT],plan,setup;
+ let manual=[...(options.small?DEFAULT.slice(0,3):DEFAULT)],plan,setup;
  const render=()=>{
   const project=item(proj.value),available=availableRoles(project),manualAvailable=availableRoles(project,true);
   plan=matchParticipants({topic:topic.value,project,available});
@@ -77,8 +79,10 @@ export function openRoundtable(projectId, options={}) {
    try{
     const issue=await accessIssue();if(issue){clear(notice,gateNotice(issue,()=>setup.close()));return false;}
     const who=auto.checked?plan.roles:manual.filter(r=>availableRoles(item(proj.value),true).includes(r));
+    if(options.small&&who.length>3){toast(mt('A small roundtable uses at most three roles.','小型圆桌最多三位岗位。'));return false;}
     if(!who.length){clear(notice,h('p.alert.bad',{},mt('Select at least one configured AI role.','请至少选择一位已配置模型的 AI 岗位。')));return false;}
-    run({topic:topic.value.trim(),who,rounds:Number(rounds.value),pid:proj.value||null,auto:auto.checked,onUpdate:options.onUpdate});
+    const count=Number(rounds.value);const jobs=Array.from({length:count},()=>who.map(role=>({role,context:proj.value?buildContext(proj.value,role,topic.value):{},route:item(proj.value)?.modelRoutes?.[role]||routeFor(role),pendingInputs:true}))).flat();jobs.push({role:'orchestrator',context:{},pendingInputs:true});if(!await previewRuns(jobs))return false;
+    run({topic:topic.value.trim(),who,rounds:Number(rounds.value),pid:proj.value||null,auto:auto.checked,onUpdate:options.onUpdate,privateActivity:!!options.privateActivity});
    }catch(err){clear(notice,h('p.alert.bad',{},err.message));return false;}finally{busyButton.disabled=false;}
   }}]});
  if(!S.modelProviders&&!S.demo)api.models().then(d=>{S.modelProviders=d.providers;S.assignment=d.assignment;render();}).catch(e=>clear(notice,h('p.alert.bad',{},e.message)));
@@ -89,7 +93,7 @@ function seatPos(i, n) {
   return { left: `${50 + 40 * Math.cos(a)}%`, top: `${50 + 38 * Math.sin(a)}%` };
 }
 
-function run({ topic, who, rounds, pid, auto, onUpdate }) {
+function run({ topic, who, rounds, pid, auto, onUpdate, privateActivity=false }) {
   const boardId=S.board?.id;
   const transcript = [];
   let summary = null;
@@ -97,13 +101,15 @@ function run({ topic, who, rounds, pid, auto, onUpdate }) {
   let status = '';
   let stopped = false;
   const project=pid?item(pid):null;
-  let failure=null,selectionReason='',executionRunId=null;
+  let failure=null,selectionReason='',executionRunId=null,unwatchDirections=()=>{};
   const table = h('div.rt-table');
   const log = h('ol.rt-log', { 'aria-live': 'polite' });
   const foot = h('div.rt-foot');
   const stop=h('button.btn',{type:'button',tip:'停止后续轮次；当前请求完成后保留已有发言',onclick:()=>{stopped=true;stop.disabled=true;status=t('已停止，已有发言保留');speaking=null;draw();}},'停止讨论');
-  const body = h('div.rt', {}, h('div.rt-left', {}, table), h('div.rt-right', {}, h('div.rt-topic', {}, h('span.muted.small', {}, '讨论'), h('strong', {}, topic),h('button.btn.sm',{type:'button',onclick:()=>openActivity(executionRunId)},mt('Execution details','执行详情')), stop), log, foot));
-  const m = modal({ title: 'AI 圆桌', wide: true, className: 'rt-modal', body, onClose: () => { stopped = true; } });
+  const intervention=h('input.input',{maxlength:1200,'aria-label':mt('Intervene in the discussion','在圆桌插话'),placeholder:mt('Add a constraint or ask two roles to debate…','补充约束，或指定两位岗位辩论……')});
+  const intervene=()=>{if(!intervention.value.trim())return;const text=intervention.value.trim();transcript.push({role:'human',name:S.user?.user_metadata?.display_name||mt('You','你'),stance:mt('Human direction','真人指示'),text});intervention.value='';logActivity(executionRunId,'roundtable.intervention',mt('Human direction added','已加入真人指示'),{text});draw();};
+  const body = h('div.rt', {}, h('div.rt-left', {}, table), h('div.rt-right', {}, h('div.rt-topic', {}, h('span.muted.small', {}, '讨论'), h('strong', {}, topic),h('button.btn.sm',{type:'button',onclick:()=>openActivity(executionRunId)},mt('Execution details','执行详情')), stop,h('div.inline-form',{},intervention,h('button.btn.sm',{type:'button',onclick:intervene},mt('Add direction','加入指示')))), log, foot));
+  const m = modal({ title: 'AI 圆桌', wide: true, className: 'rt-modal', body, onClose: () => { stopped = true;unwatchDirections(); } });
 
   const draw = () => {
     const last = speaking ? null : transcript.filter(x=>!x.failed).at(-1);
@@ -112,12 +118,12 @@ function run({ topic, who, rounds, pid, auto, onUpdate }) {
       who.map((r, i) => {
         const said = [...transcript].reverse().find((x) => x.role === r);
         return h(`div.rt-seat${speaking === r ? '.speaking' : ''}`, { style: { ...seatPos(i, who.length), '--rc': ROLE_COLOR[r] }, tip: `${AI_ROLES[r].name}${said?.providerName ? `（${said.providerName} · ${said.model}）` : modelOf(r,project) ? `（${modelOf(r,project)}）` : ''}` },
-          h('span.agent-face.lg', {}, icon(AI_ROLES[r].icon, 20),modelBadge(r,project)),
+          h('span.agent-face.lg', {}, icon(AI_ROLES[r].icon, 20),said?.model?modelGlyph({provider:said.provider,model:said.model},'vb-model-badge'):modelBadge(r,project)),
           h('span.rt-name', {}, AI_ROLES[r].name),
           h('span.agent-model', {}, said?.model ? `${(said.providerName || '').split(' ')[0]} · ${said.model}`.slice(0, 26) : modelOf(r,project) || ''),
           said ? h(`span.verdict.${said.failed?'bad':STANCE_CLS[said.stance] || 'muted'}`, {}, said.failed?mt('Failed','失败'):said.stance) : null);
       }));
-    clear(log, transcript.map((x) => h('li.rt-turn', { style: { '--rc': ROLE_COLOR[x.role] || '#2445d4' } },
+    clear(log, transcript.filter(x=>!x.noAddition).map((x) => h('li.rt-turn', { style: { '--rc': ROLE_COLOR[x.role] || '#2445d4' } },
       h('div.rt-turn-head', {}, h('span.agent-face', {}, icon(AI_ROLES[x.role]?.icon || 'spark', 13)), h('strong', {}, x.name||AI_ROLES[x.role]?.name),
         h(`span.verdict.${x.failed?'bad':STANCE_CLS[x.stance] || 'muted'}`, {}, x.failed?mt('Failed','失败'):x.stance), x.to ? h('span.muted.small', {}, `→ ${t(x.to)}`) : null,
         h('span.muted.small.rt-model', {}, x.demo ? t('演示模拟') : `${x.providerName || ''} · ${x.model || ''}`)),
@@ -156,22 +162,22 @@ function run({ topic, who, rounds, pid, auto, onUpdate }) {
     try{const issue=await accessIssue();if(issue){failure={status:issue==='login'?401:403};status=gateMessage(issue);draw();return;}}catch(e){status=e.message;draw();return;}
     if(stopped)return;
     failure=null;
-    executionRunId=await startActivity('roundtable',topic,pid);await logActivity(executionRunId,'participants.matched',mt('Participants selected','已选择参与岗位'),{who,auto,rounds:n,project:project?.title});
+    unwatchDirections();executionRunId=await startActivity('roundtable',topic,pid,{localOnly:privateActivity});if(!privateActivity)unwatchDirections=await watchRoundtableDirections(executionRunId,turn=>{transcript.push(turn);draw();});await logActivity(executionRunId,'participants.matched',mt('Participants selected','已选择参与岗位'),{who,auto,rounds:n,project:project?.title});
     await conductDiscussion({topic,who,rounds:n,auto,project,transcript,stopped:()=>stopped||S.board?.id!==boardId,
       turn:({role,round,rounds,transcript})=>{
         const context=pid?buildContext(pid,role,''):null;
         if(context)delete context.instruction;
         return api.rtTurn({role,topic,context,transcript,round,rounds,participants:who,executionRunId});
       },
-      summarize:transcript=>api.rtSummary({topic,transcript,route:effectiveRoute('orchestrator',project),executionRunId}),
+      summarize:transcript=>api.rtSummary({topic,transcript,route:project?.modelRoutes?.orchestrator||routeFor('orchestrator'),executionRunId}),
       onUpdate:s=>{
         speaking=s.speaking||null;failure=s.error||null;
-        if(s.summary)summary=s.summary;
+        if(s.summary){summary=s.summary;learn('roundtable');}
         selectionReason=s.reason==='handoff'?mt('The previous speaker nominated this role to respond.','上一位发言者建议由此岗位接棒。'):mt('Matched from the question and the latest discussion.','根据问题和最新讨论匹配发言岗位。');
         status=s.status==='speaking'?`${t('第')} ${s.round}/${n} ${t('轮')}`:s.status==='summarizing'?t('统筹正在总结…'):s.status==='stopped'?t('已停止，已有发言保留'):s.status==='empty'?mt('No successful contributions. Change a model and try again.','尚无成功发言，请更换模型后重试。'):s.error?s.error.message:'';
         if(s.speaking)logActivity(executionRunId,'speaker.selected',selectionReason,{role:s.speaking,reason:s.reason,round:s.round});
         if(['done','blocked','empty','failed','stopped'].includes(s.status))finishActivity(executionRunId,s.status==='done'?'completed':s.status==='stopped'?'stopped':'failed');
-        stop.disabled=['done','blocked','empty','failed','stopped'].includes(s.status);draw();
+        stop.disabled=['done','blocked','empty','failed','stopped'].includes(s.status);if(stop.disabled)unwatchDirections();draw();
         onUpdate?.({topic,turns:transcript,summary,status:s.status,executionRunId});
       }});
   };

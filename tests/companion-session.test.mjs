@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {canUseCompanion} from '../web/shared/companion-session.js';
+import test from 'node:test';import assert from 'node:assert/strict';import {canUseCompanion} from '../shared/companion-session.js';
 test('browser relay is isolated by account, board, expiry, revocation and popup lifetime',()=>{
  const s={paired:true,user:'owner',board:'a',expiresAt:200,popup:{closed:false}};
  assert.equal(canUseCompanion(s,'owner','a',100),true);

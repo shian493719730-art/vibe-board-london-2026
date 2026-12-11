@@ -1,3 +1,5 @@
+import {relatedProject,waitingAge} from '../../shared/board-insights.js';
+import {renderGlossaryText} from './team-tools.js';
 import {modelBadge} from './model-badges.js';
 import {renderModelShelf,projectTeam,wireModelDrop} from './model-team.js';
 import { h, icon, clear, fmtBytes, toast, menu } from './ui.js';
@@ -116,6 +118,8 @@ export function renderBoard() {
   renderToolbar();
   renderEmpty();
   wrap.classList.toggle('readonly', !canEdit());
+  wrap.classList.toggle('vb2-mine',!!S.onlyMine);
+  let legend=wrap.querySelector('.vb2-board-legend');if(!legend){legend=h('div.vb2-board-legend');wrap.append(legend);}clear(legend,...[['○',S.lang==='en'?'Not started':'未开始'],['◐',S.lang==='en'?'Working':'进行中'],['●',S.lang==='en'?'Human review':'待确认'],['✓',S.lang==='en'?'Confirmed':'已确认'],['→',S.lang==='en'?'Handoff':'交接']].map(([symbol,label])=>h('span',{},symbol+' '+label)));
   wrap.classList.toggle('vb2-reading', !!S.reading);
   if(S.pathFocus&&S.sel.size){const ids=new Set(S.sel);let changed=true;while(changed){changed=false;for(const l of S.doc.links)if(ids.has(l.from)||ids.has(l.to)){for(const id of [l.from,l.to])if(!ids.has(id)){ids.add(id);changed=true;}}}for(const el of world.querySelectorAll('.item'))el.style.opacity=ids.has(el.dataset.id)?'1':'.18';}
   wrap.dataset.tool = S.tool;
@@ -137,9 +141,11 @@ function renderItem(it) {
   if (it.type === 'project') {
     const role = AI_ROLES[it.ownerRole];
     const stage = STAGE_BY_ID[it.stage];
-    const st = S.running.has(it.id) ? 'generating' : it.status || 'idle';
+    const st = (S.running.has(it.id)||S.remoteRunning?.has(it.id)) ? 'generating' : it.status || 'idle';
     const outs = (it.outputs || []).filter((o) => o.status !== 'rejected').length;
     const rec = handoffsTo(it.id).length;
+    const age=waitingAge(it),latest=(it.outputs||[]).filter(o=>o.status==='confirmed').at(-1);
+    const hover=h('div.vb2-card-hover',{},h('strong',{},S.lang==='en'?'Latest confirmed work':'最近确认成果'),h('p',{'data-user-content':true},latest?JSON.stringify(latest.data).slice(0,380):(S.lang==='en'?'No confirmed output yet.':'尚无确认成果。')),h('small',{},(S.lang==='en'?'Owner: ':'负责人：')+(it.members||[]).filter(m=>m.kind!=='ai').map(m=>m.name).join(', ')));
     const scoped = S.hubScope.includes(it.id);
     const passed = it.stage === 'accept' && (it.outputs || []).some((o) => o.status === 'confirmed' && o.role === 'reviewer' && /^通过/.test(o.data?.conclusion || ''));
     return wireModelDrop(h(`div.item.project.stage-${it.stage}.ps-${st}${sel ? '.sel' : ''}${scoped ? '.scoped' : ''}${diffClass(it)}${dimClass(it)}`, { ...base, tabindex: 0, 'aria-label': `项目 ${it.title}，${STATUS[st].name}` },
@@ -152,11 +158,12 @@ function renderItem(it) {
         h('span.badge.ai', { 'data-vb-role': it.ownerRole, tip: role ? `负责岗位：${role.name}。${role.duty}` : '还没有指定负责岗位' }, icon(role?.icon || 'project', 15), modelBadge(it.ownerRole,it)),
         h('span.card-role', { tip: role ? `负责岗位：${role.name}，产出${role.kind}` : '还没有指定负责岗位' }, role ? `${role.name}` : '未指定岗位'),
         h(`span.pill.st-${st}`, { tip: STATUS_TIPS[st] }, st === 'generating' ? h('i.spinner') : null, STATUS[st].name)),
-      h('div.card-title', { 'data-user-content':'1', tip: '双击进入项目房间，查看成员、对话、成果和交接记录' }, it.title || '未命名项目'),
+      h('div.card-title', { draggable:true,ondragstart:e=>e.dataTransfer.setData('application/x-vibe-project',it.id), 'data-user-content':'1', tip: '双击进入项目房间，查看成员、对话、成果和交接记录' }, renderGlossaryText(it.title || '未命名项目')),
       h('div.card-foot', {},
         h('span.stage-chip', { tip: stage ? `所处阶段：${stage.name}，这一段主要产出${stage.product}` : '还没有设置阶段' }, stage?.name || '未设阶段'),
         h('span.card-counts', { tip: '成果：未被退回的成果数；收到：上游交接过来的次数；附件：项目里的文件数' }, `成果 ${outs}`, rec ? `　收到 ${rec}` : '', (it.attachments || []).length ? `　附件 ${it.attachments.length}` : '')),
-      S.reading?h('div.vb2-card-questions',{},h('div',{'data-user-content':true},it.brief?.slice(0,120)|| (S.lang==='en'?'No brief yet.':'尚无任务说明。')),h('div',{},S.lang==='en'?'Next: ':'下一棒：',linksFrom(it.id).map(l=>item(l.to)?.title).filter(Boolean).join(', ')||(S.lang==='en'?'No downstream project':'无下游项目'))):null,
+      h('div.vb2-card-questions',{},h('div',{'data-user-content':true},it.brief?.slice(0,120)|| (S.lang==='en'?'No brief yet.':'尚无任务说明。')),h('div',{},S.lang==='en'?'Next: ':'下一棒：',linksFrom(it.id).map(l=>item(l.to)?.title).filter(Boolean).join(', ')||(S.lang==='en'?'No downstream project':'无下游项目')),h('div',{},S.lang==='en'?'Waiting on: ':'等待：', (it.outputs||[]).some(o=>o.status==='pending')?(S.lang==='en'?'Human review':'本人确认'):(it.status==='failed'?(S.lang==='en'?'Retry':'重试'):(S.lang==='en'?'Next action':'下一步行动')))),
+      age?h('span.vb2-wait-age.'+age.level,{},S.lang==='en'?`Waiting ${age.days?age.days+'d':Math.floor(age.hours)+'h'}`:`等待 ${age.days?age.days+' 天':Math.floor(age.hours)+' 小时'}`):null,hover,
       h('div.card-members', {}, (it.members || []).filter(m=>m.kind!=='ai').slice(0,6).map(m=>roleBadge(m,13,it))),
       projectTeam(it),
       canEdit() ? h('span.handle', { tip: '按住这个小圆点拖到另一张卡片上，建立交接连线' }) : null),{projectId:it.id});
@@ -219,7 +226,7 @@ function diffClass(it) {
   return JSON.stringify(now) === JSON.stringify(it) ? '' : '.diff-changed';
 }
 function dimClass(it) {
-  return S.stickerFilter && !(it.stickers || []).includes(S.stickerFilter) ? '.dim' : '';
+  return (S.stickerFilter && !(it.stickers || []).includes(S.stickerFilter))||(S.onlyMine&&it.type==='project'&&!relatedProject(it,S.user)) ? '.dim' : '';
 }
 
 function stickerRow(it) {

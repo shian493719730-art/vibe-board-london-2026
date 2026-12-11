@@ -1,30 +1,33 @@
-# Visible computer rehearsal
+# Selected Codex conversation and local computer relay
 
-The **Computer** panel controls a local, isolated Chrome window. The hosted site cannot move a visitor's desktop directly. Keep the companion running on the same computer as your browser.
+The hosted page talks to an optional companion on http://127.0.0.1:49382 through an origin-bound popup. Keep it on the same Mac as your browser; do not expose it publicly. Sign in to a cloud board as owner/editor. Team membership is rechecked for actions. Pairing lasts 30 minutes and can be revoked in the companion window.
 
-1. Apply `supabase/003-workspace.sql`, then `supabase/004-consent-and-execution.sql`.
-2. Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in your ignored `.env`.
-3. Run `npm ci` and `npm run companion`. Google Chrome must be installed. Playwright is an optional dependency; install it if your installation omitted optional packages.
-4. Sign in to Vibe Board, open a cloud board as owner/editor, and enable model calls in **Access**.
-5. Open **Computer → Connect companion**. Review the board and scope in the popup and connect it for 30 minutes.
-6. Open the fictional form. Click the screenshot, type into the focused field, press Tab/Enter, scroll, or run **AI rehearsal**.
-7. The model fills fictional information, previews it, and pauses before a simulated submission. Confirm or cancel. Completion requires a visible simulation receipt.
+## Continue one existing Codex conversation
 
-The execution timeline records visible requests, actual model/provider, replies, proposed actions, confirmation, results, failures and timestamps. Board members read these records through Supabase RLS. Screenshots remain in the local browser session; the cloud log records frame IDs, not screenshot bytes. Model consent expires after 12 hours and can be revoked. No API key is sent to the browser.
+Set `RELAY_CODEX_IMPORT_OWNER` to your own Supabase account email and `RELAY_CODEX_THREAD_ID` to the single chosen thread UUID in ignored `.env`. The bridge uses the local signed-in Codex app server over its Unix socket. On macOS the trusted packaged Codex CLI can start its daemon when needed. It never exports desktop login credentials or turns a ChatGPT login into a provider API key.
 
-This release supports the fictional application fixture. It does **not** apply to real employers, control unrelated windows, or expose a full desktop. The published project is not a full Codex transcript viewer and does not reveal private model reasoning.
+Run `npm run companion`. In Vibe Board open **Computer & live execution → Live Codex conversation → Connect selected conversation**. Confirm the selected account, board and Codex scope in the companion. Other Codex threads are outside this scope.
 
-## Selected Codex handoff
+Send a task through the visible dialog. Replies, tool steps, command output, failures and pending approvals appear in the event list; hidden model reasoning and credentials are filtered. Stop interrupts only the turn this bridge started. History import presents selected visible material for the user to choose; it does not automatically publish the full conversation or a resume.
 
-A local owner may supply `work/live-workspace/codex-resume-handoff.json` and set `RELAY_CODEX_IMPORT_OWNER` to their Supabase account email. The server permits only that account to read this fixed package. The import screen lets the user choose blocks before creating a private board. Existing nonempty boards are preserved. Credentials, resume attachments and raw conversation history are not part of the public repository.
+The keyboard/mouse panel sends a bounded click/type/key/scroll/screenshot instruction to that same conversation. The Codex agent checks the available browser/computer tools and reports the observed result. It is not a separate unrestricted remote desktop. No active window is silently assumed.
 
-Optional `VIBE_BOARD_ORIGIN` selects your own hosted origin (or local preview origin) for the popup handshake. The default is this project's published URL. Do not expose the companion on a public interface.
+Before an actual application, email, DM or other outgoing message, review **sending account, recipient/employer, exact body and attachments** and give explicit confirmation for that exact send. The relay guard always carries this requirement. Replacing any of those materials requires a new confirmation. No real job submission is claimed by the current release's fixture tests.
 
-## Validation on 2026-12-10
+## Local speech from the hosted site
 
-- Actual Supabase email sign-in completed through the production callback.
-- Production consent grant, revoke, blocked calls without consent, event RLS and cross-board rejection passed with isolated test accounts.
-- Real browser screenshots, coordinate mouse clicks, text entry and scrolling passed.
-- Real Yinzi text calls filled the fictional application, previewed it, paused for confirmation, and verified a simulation receipt.
-- The CLI companion uses the same action validator and confirmation protocol. Its separate launcher has static checks; the end-to-end browser rehearsal used the local Relay runtime driver.
-- Test data and private source packages are excluded from GitHub.
+Install trusted `whisper.cpp` and `ffmpeg`, obtain an appropriate Whisper model, and set `WHISPER_BINARY`, `FFMPEG_BINARY` and `WHISPER_MODEL_PATH`. Enable the separate **local speech** checkbox in the companion pairing window. This optional scope is unchecked by default. If pairing already exists without it, disconnect and reconnect with the scope selected.
+
+The hosted composer can then record locally and relay up to 60 seconds / 2 MB to local Whisper. Transcribed text is placed in the composer for review. No external speech request is needed. Browser microphone permission is separate. When no authorized local engine is available, browser speech recognition is an explicitly labelled fallback; local/domestic data policies can block it.
+
+Actual companion HTTP pairing, scope denial, fictional WAV recognition and revocation have been exercised. Physical microphone, phone hold/swipe and every browser codec remain unverified.
+
+## Isolated fictional form
+
+The separate Computer panel can open the bundled fictional application form in an isolated Chrome fixture, show screenshots, and accept click/type/key/scroll actions. AI rehearsal stops before simulation submission; completion requires a visible simulation receipt. It contacts no employer. Playwright is an optional dependency for this fixture, not a requirement for ordinary canvas use.
+
+## Optional prepared summary import
+
+Set `RELAY_CODEX_IMPORT_PATH` to an absolute private JSON package and the matching owner email. The package format is `{source:{title,checkedAt},blocks:[{id,title,text}]}`. Users choose blocks before creating a private board. No real private package, resume or conversation transcript is in this repository.
+
+`VIBE_BOARD_ORIGIN` changes the allowed hosted origin. The default is this project's preview. Local visible event logs are private under ignored `work/codex-events/`; retain and delete them according to your own policy.

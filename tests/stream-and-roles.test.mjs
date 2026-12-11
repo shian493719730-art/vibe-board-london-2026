@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {readSSE,partialReply,coordinatorStream} from '../web/shared/stream.js';
-import {validateRole,resolveRole,validateRoleOutput} from '../web/shared/custom-roles.js';
+import {readSSE,partialReply,coordinatorStream} from '../shared/stream.js';
+import {validateRole,resolveRole,validateRoleOutput} from '../shared/custom-roles.js';
 test('SSE parser handles split UTF-8, event boundaries and complete response',async()=>{
  const encoder=new TextEncoder(),bytes=encoder.encode('event: delta\ndata: {"text":"中文"}\n\nevent: answer\ndata: {"reply":"done"}\n\n');
  const body=new ReadableStream({start(c){for(let i=0;i<bytes.length;i+=3)c.enqueue(bytes.slice(i,i+3));c.close();}}),events=[];

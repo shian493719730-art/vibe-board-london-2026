@@ -1,1 +1,3179 @@
-[{"id": "official-openai", "name": "OpenAI", "vendor": "openai", "protocol": "responses", "baseUrl": "https://api.openai.com/v1", "models": ["chat-latest", "gpt-4.1", "gpt-4.1-2025-04-14", "gpt-4.1-mini", "gpt-4.1-mini-2025-04-14", "gpt-4o", "gpt-4o-2024-08-06", "gpt-4o-2024-11-20", "gpt-4o-mini", "gpt-4o-mini-2024-07-18", "gpt-4o-mini-transcribe", "gpt-4o-mini-transcribe-2025-03-20", "gpt-4o-mini-transcribe-2025-12-15", "gpt-4o-mini-tts", "gpt-4o-mini-tts-2025-03-20", "gpt-4o-mini-tts-2025-12-15", "gpt-4o-transcribe", "gpt-4o-transcribe-diarize", "gpt-5", "gpt-5-2025-08-07", "gpt-5-mini", "gpt-5-mini-2025-08-07", "gpt-5-nano", "gpt-5-nano-2025-08-07", "gpt-5-pro", "gpt-5-pro-2025-10-06", "gpt-5-search-api", "gpt-5-search-api-2025-10-14", "gpt-5.1", "gpt-5.1-2025-11-13", "gpt-5.2", "gpt-5.2-2025-12-11", "gpt-5.2-pro", "gpt-5.2-pro-2025-12-11", "gpt-5.3-codex", "gpt-5.4", "gpt-5.4-2026-03-05", "gpt-5.4-mini", "gpt-5.4-mini-2026-03-17", "gpt-5.4-nano", "gpt-5.4-nano-2026-03-17", "gpt-5.4-pro", "gpt-5.4-pro-2026-03-05", "gpt-5.5", "gpt-5.5-2026-04-23", "gpt-5.5-pro", "gpt-5.5-pro-2026-04-23", "gpt-5.6-luna", "gpt-5.6-sol", "gpt-5.6-terra", "gpt-6-astra", "gpt-6-astra-healthcare", "gpt-6-luna", "gpt-6-sol", "gpt-6.1-sol", "gpt-6.1-sol-healthcare", "gpt-6.1-terra", "gpt-6.2-astra", "gpt-6.2-astra-healthcare", "gpt-6.2-sol", "gpt-6.2-sol-healthcare", "gpt-audio", "gpt-audio-1.5", "gpt-audio-2025-08-28", "gpt-audio-mini", "gpt-audio-mini-2025-12-15", "gpt-image-2", "gpt-image-2-2026-04-21", "gpt-image-2.5-flare", "gpt-image-2.5-flare-2026-09-08", "gpt-image-2.5-sunburst", "gpt-image-2.5-sunburst-2026-09-08", "gpt-image-2.6-flare", "gpt-image-2.6-sunburst", "gpt-live-1", "gpt-live-1.1", "gpt-live-transcribe", "gpt-realtime", "gpt-realtime-1.5", "gpt-realtime-2", "gpt-realtime-2.1", "gpt-realtime-2.1-mini", "gpt-realtime-2025-08-28", "gpt-realtime-mini", "gpt-realtime-mini-2025-12-15", "gpt-realtime-translate", "gpt-realtime-whisper", "gpt-transcribe", "o3", "o3-2025-04-16", "omni-moderation-2024-09-26", "omni-moderation-latest", "text-embedding-3-large", "text-embedding-3-small", "text-embedding-ada-002", "tts-1", "tts-1-1106", "tts-1-hd", "tts-1-hd-1106", "whisper-1"], "defaultModel": "gpt-6.2-sol", "modelInfo": {"o3-2025-04-16": {"contextLength": null, "source": "provider catalog"}, "gpt-5.2-2025-12-11": {"contextLength": null, "source": "provider catalog"}, "gpt-4.1-mini": {"contextLength": null, "source": "provider catalog"}, "gpt-4o-mini": {"contextLength": null, "source": "provider catalog"}, "gpt-image-2.5-sunburst": {"contextLength": null, "source": "provider catalog"}, "gpt-image-2.5-flare-2026-09-08": {"contextLength": null, "source": "provider catalog"}, "gpt-6-luna": {"contextLength": null, "source": "provider catalog"}, "gpt-6-astra-healthcare": {"contextLength": null, "source": "provider catalog"}, "gpt-4o-2024-11-20": {"contextLength": null, "source": "provider catalog"}, "omni-moderation-latest": {"contextLength": null, "source": "provider catalog"}, "gpt-realtime": {"contextLength": null, "source": "provider catalog"}, "tts-1-hd": {"contextLength": null, "source": "provider catalog"}, "gpt-realtime-1.5": {"contextLength": null, "source": "provider catalog"}, "gpt-realtime-2": {"contextLength": null, "source": "provider catalog"}, "gpt-5-search-api": {"contextLength": null, "source": "provider catalog"}, "gpt-5.5-2026-04-23": {"contextLength": null, "source": "provider catalog"}, "gpt-5.1": {"contextLength": null, "source": "provider catalog"}, "whisper-1": {"contextLength": null, "source": "provider catalog"}, "gpt-5.4-mini": {"contextLength": null, "source": "provider catalog"}, "gpt-5-pro": {"contextLength": null, "source": "provider catalog"}, "gpt-realtime-whisper": {"contextLength": null, "source": "provider catalog"}, "gpt-5.2-pro": {"contextLength": null, "source": "provider catalog"}, "gpt-live-1": {"contextLength": null, "source": "provider catalog"}, "gpt-image-2.6-sunburst": {"contextLength": null, "source": "provider catalog"}, "gpt-5.4-mini-2026-03-17": {"contextLength": null, "source": "provider catalog"}, "gpt-image-2": {"contextLength": null, "source": "provider catalog"}, "gpt-5.4-pro": {"contextLength": null, "source": "provider catalog"}, "gpt-realtime-mini-2025-12-15": {"contextLength": null, "source": "provider catalog"}, "text-embedding-ada-002": {"contextLength": null, "source": "provider catalog"}, "gpt-4o-mini-tts": {"contextLength": null, "source": "provider catalog"}, "gpt-4o-2024-08-06": {"contextLength": null, "source": "provider catalog"}, "o3": {"contextLength": null, "source": "provider catalog"}, "gpt-realtime-2.1": {"contextLength": null, "source": "provider catalog"}, "gpt-4.1": {"contextLength": null, "source": "provider catalog"}, "gpt-5.5": {"contextLength": null, "source": "provider catalog"}, "text-embedding-3-large": {"contextLength": null, "source": "provider catalog"}, "gpt-6-sol": {"contextLength": null, "source": "provider catalog"}, "gpt-live-1.1": {"contextLength": null, "source": "provider catalog"}, "gpt-4o-mini-transcribe-2025-12-15": {"contextLength": null, "source": "provider catalog"}, "gpt-5-2025-08-07": {"contextLength": null, "source": "provider catalog"}, "tts-1-1106": {"contextLength": null, "source": "provider catalog"}, "gpt-5.5-pro": {"contextLength": null, "source": "provider catalog"}, "gpt-5-pro-2025-10-06": {"contextLength": null, "source": "provider catalog"}, "chat-latest": {"contextLength": null, "source": "provider catalog"}, "gpt-5.2-pro-2025-12-11": {"contextLength": null, "source": "provider catalog"}, "gpt-4o-mini-transcribe-2025-03-20": {"contextLength": null, "source": "provider catalog"}, "gpt-audio-2025-08-28": {"contextLength": null, "source": "provider catalog"}, "gpt-5.4-pro-2026-03-05": {"contextLength": null, "source": "provider catalog"}, "gpt-realtime-translate": {"contextLength": null, "source": "provider catalog"}, "gpt-5.6-sol": {"contextLength": null, "source": "provider catalog"}, "gpt-5.5-pro-2026-04-23": {"contextLength": null, "source": "provider catalog"}, "gpt-6.2-astra": {"contextLength": null, "source": "provider catalog"}, "gpt-6.2-astra-healthcare": {"contextLength": null, "source": "provider catalog"}, "tts-1-hd-1106": {"contextLength": null, "source": "provider catalog"}, "gpt-realtime-mini": {"contextLength": null, "source": "provider catalog"}, "gpt-5.4": {"contextLength": null, "source": "provider catalog"}, "gpt-4o-transcribe-diarize": {"contextLength": null, "source": "provider catalog"}, "gpt-5.1-2025-11-13": {"contextLength": null, "source": "provider catalog"}, "gpt-5.6-terra": {"contextLength": null, "source": "provider catalog"}, "text-embedding-3-small": {"contextLength": null, "source": "provider catalog"}, "gpt-audio-1.5": {"contextLength": null, "source": "provider catalog"}, "gpt-6-astra": {"contextLength": null, "source": "provider catalog"}, "gpt-6.1-terra": {"contextLength": null, "source": "provider catalog"}, "gpt-6.1-sol-healthcare": {"contextLength": null, "source": "provider catalog"}, "gpt-6.2-sol": {"contextLength": null, "source": "provider catalog"}, "gpt-4o": {"contextLength": null, "source": "provider catalog"}, "gpt-4o-mini-tts-2025-12-15": {"contextLength": null, "source": "provider catalog"}, "gpt-image-2-2026-04-21": {"contextLength": null, "source": "provider catalog"}, "gpt-4o-mini-transcribe": {"contextLength": null, "source": "provider catalog"}, "gpt-audio": {"contextLength": null, "source": "provider catalog"}, "gpt-5.4-nano": {"contextLength": null, "source": "provider catalog"}, "gpt-5.3-codex": {"contextLength": null, "source": "provider catalog"}, "gpt-5": {"contextLength": null, "source": "provider catalog"}, "gpt-audio-mini-2025-12-15": {"contextLength": null, "source": "provider catalog"}, "gpt-transcribe": {"contextLength": null, "source": "provider catalog"}, "gpt-5-search-api-2025-10-14": {"contextLength": null, "source": "provider catalog"}, "gpt-5-nano-2025-08-07": {"contextLength": null, "source": "provider catalog"}, "gpt-audio-mini": {"contextLength": null, "source": "provider catalog"}, "gpt-4o-mini-tts-2025-03-20": {"contextLength": null, "source": "provider catalog"}, "gpt-5.2": {"contextLength": null, "source": "provider catalog"}, "gpt-4.1-mini-2025-04-14": {"contextLength": null, "source": "provider catalog"}, "gpt-4.1-2025-04-14": {"contextLength": null, "source": "provider catalog"}, "gpt-4o-mini-2024-07-18": {"contextLength": null, "source": "provider catalog"}, "gpt-5.4-nano-2026-03-17": {"contextLength": null, "source": "provider catalog"}, "gpt-4o-transcribe": {"contextLength": null, "source": "provider catalog"}, "gpt-image-2.5-flare": {"contextLength": null, "source": "provider catalog"}, "gpt-6.1-sol": {"contextLength": null, "source": "provider catalog"}, "gpt-6.2-sol-healthcare": {"contextLength": null, "source": "provider catalog"}, "gpt-realtime-2.1-mini": {"contextLength": null, "source": "provider catalog"}, "tts-1": {"contextLength": null, "source": "provider catalog"}, "gpt-5-mini": {"contextLength": null, "source": "provider catalog"}, "omni-moderation-2024-09-26": {"contextLength": null, "source": "provider catalog"}, "gpt-5-mini-2025-08-07": {"contextLength": null, "source": "provider catalog"}, "gpt-realtime-2025-08-28": {"contextLength": null, "source": "provider catalog"}, "gpt-5.4-2026-03-05": {"contextLength": null, "source": "provider catalog"}, "gpt-live-transcribe": {"contextLength": null, "source": "provider catalog"}, "gpt-5-nano": {"contextLength": null, "source": "provider catalog"}, "gpt-5.6-luna": {"contextLength": null, "source": "provider catalog"}, "gpt-image-2.5-sunburst-2026-09-08": {"contextLength": null, "source": "provider catalog"}, "gpt-image-2.6-flare": {"contextLength": null, "source": "provider catalog"}}, "revision": "initial"}, {"id": "saved-yinzi-conn-00ceea62-489d-4687-af10-c3bc8e9f8f00", "name": "银子中转站", "vendor": "custom", "protocol": "chat", "baseUrl": "https://api.yinziapi.top/v1", "models": ["GLM-5.4", "KS-Qwen-2.1NEW 宽审版", "KS-Z-Image 宽审版", "MINIMAX H3 升级版", "MINIMAX H3 极速版", "MINIMAX H3 质量版", "Seedance 2.0 fast 480-720p", "Seedance 2.0 mini 480-720p", "Seedance 2.0 满血 480-720p", "Seedance 2.5 满血 480-720p", "XN2-Seedance 2.5 满血 480-720p", "claude-3-5-haiku-20241022", "claude-3-5-sonnet-20240620", "claude-3-5-sonnet-20241022", "claude-3-7-sonnet-20250219", "claude-fable-5", "claude-fable-5-1", "claude-fable-5.1", "claude-haiku-4-5", "claude-haiku-4-5-20251001", "claude-haiku-4.5", "claude-haiku-5-5", "claude-opus-4-1-20250805", "claude-opus-4-20250514", "claude-opus-4-5", "claude-opus-4-5-20251101", "claude-opus-4-6", "claude-opus-4-7", "claude-opus-4-8", "claude-opus-4.5", "claude-opus-4.6", "claude-opus-5", "claude-opus-5-5", "claude-opus-5-thinking", "claude-opus-5.5", "claude-sonnet-4-20250514", "claude-sonnet-4-5", "claude-sonnet-4-5-20250929", "claude-sonnet-4-6", "claude-sonnet-4-6-thinking", "claude-sonnet-4.5", "claude-sonnet-5", "claude-sonnet-5-5", "codex-auto-review", "composer-2.5", "deepseek-flash", "deepseek-v4-flash", "deepseek-v4-pro", "deepseek-v4.1-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.5-pro", "gemini-3-flash", "gemini-3-flash-preview", "gemini-3-pro-image", "gemini-3-pro-image-preview", "gemini-3.1-flash-image", "gemini-3.1-flash-image-preview", "gemini-3.1-flash-lite", "gemini-3.1-pro-preview", "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.7-flash", "gemini-3.7-flash-tiered", "gemini-3.8-flash", "gemini-3.8-flash-high", "gemini-3.8-flash-low", "gemini-3.8-flash-medium", "gemini-3.8-flash-tiered", "gemini-4-argon", "gemini-4-argon-high", "gemini-4-argon-low", "gemini-4-argon-medium", "gemini-4-carbon", "gemini-4-hydrogen", "gemini-4-neon", "gemini-nano-banana-2.1", "glm-5.3", "glm-5.3-flash", "glm-5.4", "gpt-4o-audio-preview", "gpt-4o-realtime-preview", "gpt-5.2", "gpt-5.3-codex-spark", "gpt-5.4", "gpt-5.4-2026-03-05", "gpt-5.4-openai-compact", "gpt-5.5", "gpt-5.5-openai-compact", "gpt-5.6", "gpt-5.6-luna", "gpt-5.6-sol", "gpt-5.6-sol-openai-compact", "gpt-5.6-terra", "gpt-6", "gpt-6-astra", "gpt-6-luna", "gpt-6-sol", "gpt-6.1-sol", "gpt-6.1-terra", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-image-2", "gpt-image-2-azure", "gpt-image-2-native", "gpt-image-2.5", "gpt-image-2.5-flare", "gpt-image-2.5-flare-azure", "gpt-image-2.5-native-flare", "gpt-image-2.5-native-sunburst", "gpt-image-2.5-sunburst", "gpt-image-2.6", "gpt-image-2.6-exact", "gpt-image-2.6-flare", "gpt-image-2.6-sunburst", "grok", "grok-4-20", "grok-4.20-multi-agent-xhigh", "grok-4.3-high", "grok-4.5", "grok-4.5-latest", "grok-4.6", "grok-4.6-latest", "grok-4.7", "grok-4.7-latest", "grok-build-latest", "grok-composer", "grok-composer-2.5-fast", "grok-imagine", "grok-imagine-edit", "grok-imagine-image", "grok-imagine-image-2.0", "grok-imagine-image-2.0-latest", "grok-imagine-image-2026-03-02", "grok-imagine-image-pro", "grok-imagine-image-quality", "grok-imagine-image-quality-20260403", "grok-imagine-image-quality-latest", "grok-imagine-video", "grok-imagine-video-1.5", "grok-imagine-video-1.5-preview", "grok-latest", "kimi-k3", "ld-Seedance 2.0 满血 720p", "ld-Seedance 2.0 满血 720p（超分）", "nano-banana", "nano-banana-2", "nano-banana-2.1", "nano-banana-pro", "nano-banana-v2", "seedream-v5-pro", "smart-image", "smart-video", "speech-02-hd", "speech-02-turbo", "speech-2.6-hd", "speech-2.6-turbo", "speech-2.8-hd", "speech-2.8-turbo", "官方渠道-Seedance 2.0 Fast 720p", "官方渠道-Seedance 2.0 Mini 720p", "官方渠道-Seedance 2.0 满血 720p", "官方渠道-Seedance 2.5 满血 720p", "特价官渠 Seedance 2.0 满血 720p（火山折扣）", "特价渠道 MiniMax H3 480p-1080p [1eb6d53a]", "特价渠道 MiniMax H3 480p-1080p [77e8ee7a]", "特价渠道 Seedance 2.0 fast 480p（900）", "特价渠道 Seedance 2.0 fast 720p（900）", "特价渠道 Seedance 2.0 fast 720p（933）", "特价渠道 Seedance 2.0 mini 720p", "特价渠道 Seedance 2.0 满血 480p (933)", "特价渠道 Seedance 2.0 满血 720p (900)", "特价渠道 Seedance 2.0 满血 720p（933）", "特价渠道 Seedance 2.5 满血 720p（可过真人）"], "defaultModel": "claude-fable-5-1", "modelInfo": {"GLM-5.4": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "KS-Qwen-2.1NEW 宽审版": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "KS-Z-Image 宽审版": {"textOutput": false, "endpointTypes": ["image-generation", "openai"], "contextLength": null, "source": "provider catalog"}, "MINIMAX H3 升级版": {"textOutput": false, "endpointTypes": ["openai-video"], "contextLength": null, "source": "provider catalog"}, "MINIMAX H3 极速版": {"textOutput": false, "endpointTypes": ["openai-video"], "contextLength": null, "source": "provider catalog"}, "MINIMAX H3 质量版": {"textOutput": false, "endpointTypes": ["openai-video"], "contextLength": null, "source": "provider catalog"}, "Seedance 2.0 fast 480-720p": {"textOutput": false, "endpointTypes": ["openai-video"], "contextLength": null, "source": "provider catalog"}, "Seedance 2.0 mini 480-720p": {"textOutput": false, "endpointTypes": ["openai-video"], "contextLength": null, "source": "provider catalog"}, "Seedance 2.0 满血 480-720p": {"textOutput": false, "endpointTypes": ["openai-video"], "contextLength": null, "source": "provider catalog"}, "Seedance 2.5 满血 480-720p": {"textOutput": false, "endpointTypes": ["openai-video"], "contextLength": null, "source": "provider catalog"}, "XN2-Seedance 2.5 满血 480-720p": {"textOutput": false, "endpointTypes": ["openai-video"], "contextLength": null, "source": "provider catalog"}, "claude-3-5-haiku-20241022": {"textOutput": true, "endpointTypes": ["anthropic", "openai"], "contextLength": null, "source": "provider catalog"}, "claude-3-5-sonnet-20240620": {"textOutput": true, "endpointTypes": ["anthropic", "openai"], "contextLength": null, "source": "provider catalog"}, "claude-3-5-sonnet-20241022": {"textOutput": true, "endpointTypes": ["anthropic", "openai"], "contextLength": null, "source": "provider catalog"}, "claude-3-7-sonnet-20250219": {"textOutput": true, "endpointTypes": ["anthropic", "openai"], "contextLength": null, "source": "provider catalog"}, "claude-fable-5": {"textOutput": true, "endpointTypes": ["anthropic", "openai"], "contextLength": null, "source": "provider catalog"}, "claude-fable-5-1": {"textOutput": true, "endpointTypes": ["anthropic", "openai"], "contextLength": null, "source": "provider catalog"}, "claude-fable-5.1": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "claude-haiku-4-5": {"textOutput": true, "endpointTypes": ["anthropic", "openai"], "contextLength": null, "source": "provider catalog"}, "claude-haiku-4-5-20251001": {"textOutput": true, "endpointTypes": ["anthropic", "openai"], "contextLength": null, "source": "provider catalog"}, "claude-haiku-4.5": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "claude-haiku-5-5": {"textOutput": true, "endpointTypes": ["anthropic", "openai"], "contextLength": null, "source": "provider catalog"}, "claude-opus-4-1-20250805": {"textOutput": true, "endpointTypes": ["anthropic", "openai"], "contextLength": null, "source": "provider catalog"}, "claude-opus-4-20250514": {"textOutput": true, "endpointTypes": ["anthropic", "openai"], "contextLength": null, "source": "provider catalog"}, "claude-opus-4-5": {"textOutput": true, "endpointTypes": ["anthropic", "openai"], "contextLength": null, "source": "provider catalog"}, "claude-opus-4-5-20251101": {"textOutput": true, "endpointTypes": ["anthropic", "openai"], "contextLength": null, "source": "provider catalog"}, "claude-opus-4-6": {"textOutput": true, "endpointTypes": ["anthropic", "openai"], "contextLength": null, "source": "provider catalog"}, "claude-opus-4-7": {"textOutput": true, "endpointTypes": ["anthropic", "openai"], "contextLength": null, "source": "provider catalog"}, "claude-opus-4-8": {"textOutput": true, "endpointTypes": ["anthropic", "openai"], "contextLength": null, "source": "provider catalog"}, "claude-opus-4.5": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "claude-opus-4.6": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "claude-opus-5": {"textOutput": true, "endpointTypes": ["anthropic", "openai"], "contextLength": null, "source": "provider catalog"}, "claude-opus-5-5": {"textOutput": true, "endpointTypes": ["anthropic", "openai"], "contextLength": null, "source": "provider catalog"}, "claude-opus-5-thinking": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "claude-opus-5.5": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "claude-sonnet-4-20250514": {"textOutput": true, "endpointTypes": ["anthropic", "openai"], "contextLength": null, "source": "provider catalog"}, "claude-sonnet-4-5": {"textOutput": true, "endpointTypes": ["anthropic", "openai"], "contextLength": null, "source": "provider catalog"}, "claude-sonnet-4-5-20250929": {"textOutput": true, "endpointTypes": ["anthropic", "openai"], "contextLength": null, "source": "provider catalog"}, "claude-sonnet-4-6": {"textOutput": true, "endpointTypes": ["anthropic", "openai"], "contextLength": null, "source": "provider catalog"}, "claude-sonnet-4-6-thinking": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "claude-sonnet-4.5": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "claude-sonnet-5": {"textOutput": true, "endpointTypes": ["anthropic", "openai"], "contextLength": null, "source": "provider catalog"}, "claude-sonnet-5-5": {"textOutput": true, "endpointTypes": ["anthropic", "openai"], "contextLength": null, "source": "provider catalog"}, "codex-auto-review": {"textOutput": true, "endpointTypes": ["openai", "openai-response"], "contextLength": null, "source": "provider catalog"}, "composer-2.5": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "deepseek-flash": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "deepseek-v4-flash": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "deepseek-v4-pro": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "deepseek-v4.1-flash": {"textOutput": true, "endpointTypes": ["openai", "openai-response"], "contextLength": null, "source": "provider catalog"}, "gemini-2.5-flash": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gemini-2.5-flash-lite": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gemini-2.5-pro": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gemini-3-flash": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gemini-3-flash-preview": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gemini-3-pro-image": {"textOutput": false, "endpointTypes": ["image-generation", "openai", "gemini"], "contextLength": null, "source": "provider catalog"}, "gemini-3-pro-image-preview": {"textOutput": false, "endpointTypes": ["image-generation", "openai", "gemini"], "contextLength": null, "source": "provider catalog"}, "gemini-3.1-flash-image": {"textOutput": false, "endpointTypes": ["gemini", "image-generation", "openai"], "contextLength": null, "source": "provider catalog"}, "gemini-3.1-flash-image-preview": {"textOutput": false, "endpointTypes": ["image-generation", "openai", "gemini"], "contextLength": null, "source": "provider catalog"}, "gemini-3.1-flash-lite": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gemini-3.1-pro-preview": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gemini-3.5-flash": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gemini-3.5-flash-lite": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gemini-3.6-flash": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gemini-3.7-flash": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gemini-3.7-flash-tiered": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gemini-3.8-flash": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gemini-3.8-flash-high": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gemini-3.8-flash-low": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gemini-3.8-flash-medium": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gemini-3.8-flash-tiered": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gemini-4-argon": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gemini-4-argon-high": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gemini-4-argon-low": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gemini-4-argon-medium": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gemini-4-carbon": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gemini-4-hydrogen": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gemini-4-neon": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gemini-nano-banana-2.1": {"textOutput": false, "endpointTypes": ["image-generation", "openai", "gemini"], "contextLength": null, "source": "provider catalog"}, "glm-5.3": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "glm-5.3-flash": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "glm-5.4": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gpt-4o-audio-preview": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gpt-4o-realtime-preview": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gpt-5.2": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gpt-5.3-codex-spark": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gpt-5.4": {"textOutput": true, "endpointTypes": ["openai", "openai-response"], "contextLength": null, "source": "provider catalog"}, "gpt-5.4-2026-03-05": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gpt-5.4-openai-compact": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gpt-5.5": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gpt-5.5-openai-compact": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gpt-5.6": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gpt-5.6-luna": {"textOutput": true, "endpointTypes": ["openai", "openai-response"], "contextLength": null, "source": "provider catalog"}, "gpt-5.6-sol": {"textOutput": true, "endpointTypes": ["openai", "openai-response"], "contextLength": null, "source": "provider catalog"}, "gpt-5.6-sol-openai-compact": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gpt-5.6-terra": {"textOutput": true, "endpointTypes": ["openai", "openai-response"], "contextLength": null, "source": "provider catalog"}, "gpt-6": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gpt-6-astra": {"textOutput": true, "endpointTypes": ["openai-response", "openai"], "contextLength": null, "source": "provider catalog"}, "gpt-6-luna": {"textOutput": true, "endpointTypes": ["openai", "openai-response"], "contextLength": null, "source": "provider catalog"}, "gpt-6-sol": {"textOutput": true, "endpointTypes": ["openai", "openai-response"], "contextLength": null, "source": "provider catalog"}, "gpt-6.1-sol": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gpt-6.1-terra": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gpt-6.2-astra": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gpt-6.2-sol": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gpt-image-2": {"textOutput": false, "endpointTypes": ["image-generation", "openai"], "contextLength": null, "source": "provider catalog"}, "gpt-image-2-azure": {"textOutput": false, "endpointTypes": ["image-generation", "openai"], "contextLength": null, "source": "provider catalog"}, "gpt-image-2-native": {"textOutput": false, "endpointTypes": ["image-generation", "openai"], "contextLength": null, "source": "provider catalog"}, "gpt-image-2.5": {"textOutput": false, "endpointTypes": ["image-generation", "openai"], "contextLength": null, "source": "provider catalog"}, "gpt-image-2.5-flare": {"textOutput": false, "endpointTypes": ["image-generation", "openai"], "contextLength": null, "source": "provider catalog"}, "gpt-image-2.5-flare-azure": {"textOutput": false, "endpointTypes": ["image-generation", "openai"], "contextLength": null, "source": "provider catalog"}, "gpt-image-2.5-native-flare": {"textOutput": false, "endpointTypes": ["image-generation", "openai"], "contextLength": null, "source": "provider catalog"}, "gpt-image-2.5-native-sunburst": {"textOutput": false, "endpointTypes": ["image-generation", "openai"], "contextLength": null, "source": "provider catalog"}, "gpt-image-2.5-sunburst": {"textOutput": false, "endpointTypes": ["image-generation", "openai"], "contextLength": null, "source": "provider catalog"}, "gpt-image-2.6": {"textOutput": false, "endpointTypes": ["image-generation", "openai"], "contextLength": null, "source": "provider catalog"}, "gpt-image-2.6-exact": {"textOutput": false, "endpointTypes": ["image-generation", "openai"], "contextLength": null, "source": "provider catalog"}, "gpt-image-2.6-flare": {"textOutput": false, "endpointTypes": ["image-generation", "openai"], "contextLength": null, "source": "provider catalog"}, "gpt-image-2.6-sunburst": {"textOutput": false, "endpointTypes": ["image-generation", "openai"], "contextLength": null, "source": "provider catalog"}, "grok": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "grok-4-20": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "grok-4.20-multi-agent-xhigh": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "grok-4.3-high": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "grok-4.5": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "grok-4.5-latest": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "grok-4.6": {"textOutput": true, "endpointTypes": ["openai-response", "openai"], "contextLength": null, "source": "provider catalog"}, "grok-4.6-latest": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "grok-4.7": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "grok-4.7-latest": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "grok-build-latest": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "grok-composer": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "grok-composer-2.5-fast": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "grok-imagine": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "grok-imagine-edit": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "grok-imagine-image": {"textOutput": false, "endpointTypes": ["image-generation", "openai"], "contextLength": null, "source": "provider catalog"}, "grok-imagine-image-2.0": {"textOutput": false, "endpointTypes": ["image-generation", "openai"], "contextLength": null, "source": "provider catalog"}, "grok-imagine-image-2.0-latest": {"textOutput": false, "endpointTypes": ["image-generation", "openai"], "contextLength": null, "source": "provider catalog"}, "grok-imagine-image-2026-03-02": {"textOutput": false, "endpointTypes": ["image-generation", "openai"], "contextLength": null, "source": "provider catalog"}, "grok-imagine-image-pro": {"textOutput": false, "endpointTypes": ["image-generation", "openai"], "contextLength": null, "source": "provider catalog"}, "grok-imagine-image-quality": {"textOutput": false, "endpointTypes": ["image-generation", "openai"], "contextLength": null, "source": "provider catalog"}, "grok-imagine-image-quality-20260403": {"textOutput": false, "endpointTypes": ["image-generation", "openai"], "contextLength": null, "source": "provider catalog"}, "grok-imagine-image-quality-latest": {"textOutput": false, "endpointTypes": ["image-generation", "openai"], "contextLength": null, "source": "provider catalog"}, "grok-imagine-video": {"textOutput": false, "endpointTypes": ["openai-video", "openai"], "contextLength": null, "source": "provider catalog"}, "grok-imagine-video-1.5": {"textOutput": false, "endpointTypes": ["openai-video", "openai"], "contextLength": null, "source": "provider catalog"}, "grok-imagine-video-1.5-preview": {"textOutput": false, "endpointTypes": ["openai-video", "openai"], "contextLength": null, "source": "provider catalog"}, "grok-latest": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "kimi-k3": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "ld-Seedance 2.0 满血 720p": {"textOutput": false, "endpointTypes": ["openai-video"], "contextLength": null, "source": "provider catalog"}, "ld-Seedance 2.0 满血 720p（超分）": {"textOutput": false, "endpointTypes": ["openai-video"], "contextLength": null, "source": "provider catalog"}, "nano-banana": {"textOutput": false, "endpointTypes": ["image-generation", "openai"], "contextLength": null, "source": "provider catalog"}, "nano-banana-2": {"textOutput": false, "endpointTypes": ["image-generation", "openai"], "contextLength": null, "source": "provider catalog"}, "nano-banana-2.1": {"textOutput": false, "endpointTypes": ["image-generation", "openai"], "contextLength": null, "source": "provider catalog"}, "nano-banana-pro": {"textOutput": false, "endpointTypes": ["image-generation", "openai"], "contextLength": null, "source": "provider catalog"}, "nano-banana-v2": {"textOutput": false, "endpointTypes": ["image-generation", "openai"], "contextLength": null, "source": "provider catalog"}, "seedream-v5-pro": {"textOutput": false, "endpointTypes": ["image-generation", "openai"], "contextLength": null, "source": "provider catalog"}, "speech-02-hd": {"textOutput": false, "endpointTypes": ["audio-speech"], "contextLength": null, "source": "provider catalog"}, "speech-02-turbo": {"textOutput": false, "endpointTypes": ["audio-speech"], "contextLength": null, "source": "provider catalog"}, "speech-2.6-hd": {"textOutput": false, "endpointTypes": ["audio-speech"], "contextLength": null, "source": "provider catalog"}, "speech-2.6-turbo": {"textOutput": false, "endpointTypes": ["audio-speech"], "contextLength": null, "source": "provider catalog"}, "speech-2.8-hd": {"textOutput": false, "endpointTypes": ["audio-speech"], "contextLength": null, "source": "provider catalog"}, "speech-2.8-turbo": {"textOutput": false, "endpointTypes": ["audio-speech"], "contextLength": null, "source": "provider catalog"}, "官方渠道-Seedance 2.0 Fast 720p": {"textOutput": false, "endpointTypes": ["openai-video"], "contextLength": null, "source": "provider catalog"}, "官方渠道-Seedance 2.0 Mini 720p": {"textOutput": false, "endpointTypes": ["openai-video"], "contextLength": null, "source": "provider catalog"}, "官方渠道-Seedance 2.0 满血 720p": {"textOutput": false, "endpointTypes": ["openai-video"], "contextLength": null, "source": "provider catalog"}, "官方渠道-Seedance 2.5 满血 720p": {"textOutput": false, "endpointTypes": ["openai-video"], "contextLength": null, "source": "provider catalog"}, "特价官渠 Seedance 2.0 满血 720p（火山折扣）": {"textOutput": false, "endpointTypes": ["openai-video"], "contextLength": null, "source": "provider catalog"}, "特价渠道 MiniMax H3 480p-1080p [1eb6d53a]": {"textOutput": false, "endpointTypes": ["openai-video"], "contextLength": null, "source": "provider catalog"}, "特价渠道 MiniMax H3 480p-1080p [77e8ee7a]": {"textOutput": false, "endpointTypes": ["openai-video"], "contextLength": null, "source": "provider catalog"}, "特价渠道 Seedance 2.0 fast 480p（900）": {"textOutput": false, "endpointTypes": ["openai-video"], "contextLength": null, "source": "provider catalog"}, "特价渠道 Seedance 2.0 fast 720p（900）": {"textOutput": false, "endpointTypes": ["openai-video"], "contextLength": null, "source": "provider catalog"}, "特价渠道 Seedance 2.0 fast 720p（933）": {"textOutput": false, "endpointTypes": ["openai-video"], "contextLength": null, "source": "provider catalog"}, "特价渠道 Seedance 2.0 mini 720p": {"textOutput": false, "endpointTypes": ["openai-video"], "contextLength": null, "source": "provider catalog"}, "特价渠道 Seedance 2.0 满血 480p (933)": {"textOutput": false, "endpointTypes": ["openai-video"], "contextLength": null, "source": "provider catalog"}, "特价渠道 Seedance 2.0 满血 720p (900)": {"textOutput": false, "endpointTypes": ["openai-video"], "contextLength": null, "source": "provider catalog"}, "特价渠道 Seedance 2.0 满血 720p（933）": {"textOutput": false, "endpointTypes": ["openai-video"], "contextLength": null, "source": "provider catalog"}, "特价渠道 Seedance 2.5 满血 720p（可过真人）": {"textOutput": false, "endpointTypes": ["openai-video"], "contextLength": null, "source": "provider catalog"}, "smart-video": {"textOutput": false, "endpointTypes": ["openai-video"], "contextLength": null, "source": "provider catalog"}, "smart-image": {"textOutput": false, "endpointTypes": ["image-generation"], "contextLength": null, "source": "provider catalog"}}, "revision": "6540d87e-dd9f-4bcd-b44c-53fc7ff349fe"}, {"id": "saved-tideverse-1", "name": "TideVerse · API 站点 文本", "vendor": "custom", "protocol": "chat", "baseUrl": "https://tideverse.cn/v1", "models": ["KS-Qwen-2.1NEW 宽审版", "KS-Z-Image 宽审版", "MINIMAX H3 升级版", "MINIMAX H3 极速版", "MINIMAX H3 质量版", "Seedance 2.0 face fast 480-720p", "Seedance 2.0 face mini 480-720p", "Seedance 2.0 fast 480-720p", "Seedance 2.0 fast 宽审版", "Seedance 2.0 mini 480-720p", "Seedance 2.0 mini 宽审版", "Seedance 2.0 pro 宽审版", "Seedance 2.0 满血 480-720p", "Seedance 2.0-face 480-4K", "Seedance 2.0-face 480-720p", "Seedance 2.0-native", "Seedance 2.5 face flash 480-720p", "Seedance 2.5 flash 宽审版", "Seedance 2.5 宽审版", "Seedance 2.5 满血 480-720p", "Seedance 2.5-face 480-1080p", "Seedance 2.5-face 480-4K", "Seedance 2.5-native", "claude-3-5-haiku-20241022", "claude-3-5-sonnet-20240620", "claude-3-5-sonnet-20241022", "claude-3-7-sonnet-20250219", "claude-fable-5", "claude-fable-5-1", "claude-fable-5.1", "claude-haiku-4-5", "claude-haiku-4-5-20251001", "claude-haiku-4.5", "claude-haiku-5-5", "claude-opus-4-1-20250805", "claude-opus-4-20250514", "claude-opus-4-5", "claude-opus-4-5-20251101", "claude-opus-4-6", "claude-opus-4-7", "claude-opus-4-8", "claude-opus-4.5", "claude-opus-4.6", "claude-opus-4.7", "claude-opus-4.8", "claude-opus-5", "claude-opus-5-5", "claude-opus-5.5", "claude-sonnet-4", "claude-sonnet-4-20250514", "claude-sonnet-4-5", "claude-sonnet-4-5-20250929", "claude-sonnet-4-6", "claude-sonnet-4-6-thinking", "claude-sonnet-4-thinking", "claude-sonnet-4.5", "claude-sonnet-4.6", "claude-sonnet-5", "claude-sonnet-5-5", "codex-auto-review", "deepseek-v4.1-flash", "gemini-2.5-flash", "gemini-2.5-pro", "gemini-3-flash-preview", "gemini-3-pro-image", "gemini-3-pro-image-preview", "gemini-3-pro-preview", "gemini-3.1-flash-image", "gemini-3.1-flash-image-preview", "gemini-3.6-flash", "gemini-3.6-flash-high", "gemini-3.6-flash-low", "gemini-3.7-flash", "gemini-3.7-flash-high", "gemini-4-argon", "gemini-4-carbon", "gemini-nano-banana-2.1", "gpt-5.6-luna", "gpt-5.6-sol", "gpt-5.6-terra", "gpt-6-astra", "gpt-6-luna", "gpt-6-sol", "gpt-6.1-sol", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-image-2", "gpt-image-2.5", "gpt-image-2.6", "grok-4-20", "grok-4.20-0309-non-reasoning", "grok-4.20-0309-reasoning", "grok-4.20-multi-agent-0309", "grok-4.20-multi-agent-xhigh", "grok-4.3", "grok-4.3-high", "grok-4.5", "grok-4.6", "grok-build-0.1", "grok-imagine-image", "grok-imagine-image-quality", "grok-imagine-video", "seedream-v5-pro", "smart-image", "smart-video", "特价渠道 Seedance 2.0 fast 720p（933）", "特价渠道 Seedance 2.0 满血 720p (900)"], "defaultModel": "gpt-6.1-sol", "modelInfo": {"KS-Qwen-2.1NEW 宽审版": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "KS-Z-Image 宽审版": {"textOutput": false, "endpointTypes": ["image-generation", "openai"], "contextLength": null, "source": "provider catalog"}, "MINIMAX H3 升级版": {"textOutput": false, "endpointTypes": ["openai-video"], "contextLength": null, "source": "provider catalog"}, "MINIMAX H3 极速版": {"textOutput": false, "endpointTypes": ["openai-video"], "contextLength": null, "source": "provider catalog"}, "MINIMAX H3 质量版": {"textOutput": false, "endpointTypes": ["openai-video"], "contextLength": null, "source": "provider catalog"}, "Seedance 2.0 face fast 480-720p": {"textOutput": false, "endpointTypes": ["openai-video"], "contextLength": null, "source": "provider catalog"}, "Seedance 2.0 face mini 480-720p": {"textOutput": false, "endpointTypes": ["openai-video"], "contextLength": null, "source": "provider catalog"}, "Seedance 2.0 fast 480-720p": {"textOutput": false, "endpointTypes": ["openai-video"], "contextLength": null, "source": "provider catalog"}, "Seedance 2.0 fast 宽审版": {"textOutput": false, "endpointTypes": ["openai-video", "openai"], "contextLength": null, "source": "provider catalog"}, "Seedance 2.0 mini 480-720p": {"textOutput": false, "endpointTypes": ["openai-video"], "contextLength": null, "source": "provider catalog"}, "Seedance 2.0 mini 宽审版": {"textOutput": false, "endpointTypes": ["openai-video", "openai"], "contextLength": null, "source": "provider catalog"}, "Seedance 2.0 pro 宽审版": {"textOutput": false, "endpointTypes": ["openai-video", "openai"], "contextLength": null, "source": "provider catalog"}, "Seedance 2.0 满血 480-720p": {"textOutput": false, "endpointTypes": ["openai-video"], "contextLength": null, "source": "provider catalog"}, "Seedance 2.0-face 480-4K": {"textOutput": false, "endpointTypes": ["openai-video", "openai"], "contextLength": null, "source": "provider catalog"}, "Seedance 2.0-face 480-720p": {"textOutput": false, "endpointTypes": ["openai-video"], "contextLength": null, "source": "provider catalog"}, "Seedance 2.0-native": {"textOutput": false, "endpointTypes": ["openai-video"], "contextLength": null, "source": "provider catalog"}, "Seedance 2.5 face flash 480-720p": {"textOutput": false, "endpointTypes": ["openai-video"], "contextLength": null, "source": "provider catalog"}, "Seedance 2.5 flash 宽审版": {"textOutput": false, "endpointTypes": ["openai-video", "openai"], "contextLength": null, "source": "provider catalog"}, "Seedance 2.5 宽审版": {"textOutput": false, "endpointTypes": ["openai-video", "openai"], "contextLength": null, "source": "provider catalog"}, "Seedance 2.5 满血 480-720p": {"textOutput": false, "endpointTypes": ["openai-video"], "contextLength": null, "source": "provider catalog"}, "Seedance 2.5-face 480-1080p": {"textOutput": false, "endpointTypes": ["openai-video"], "contextLength": null, "source": "provider catalog"}, "Seedance 2.5-face 480-4K": {"textOutput": false, "endpointTypes": ["openai-video", "openai"], "contextLength": null, "source": "provider catalog"}, "Seedance 2.5-native": {"textOutput": false, "endpointTypes": ["openai-video"], "contextLength": null, "source": "provider catalog"}, "claude-3-5-haiku-20241022": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "claude-3-5-sonnet-20240620": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "claude-3-5-sonnet-20241022": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "claude-3-7-sonnet-20250219": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "claude-fable-5": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "claude-fable-5-1": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "claude-fable-5.1": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "claude-haiku-4-5": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "claude-haiku-4-5-20251001": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "claude-haiku-4.5": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "claude-haiku-5-5": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "claude-opus-4-1-20250805": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "claude-opus-4-20250514": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "claude-opus-4-5": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "claude-opus-4-5-20251101": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "claude-opus-4-6": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "claude-opus-4-7": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "claude-opus-4-8": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "claude-opus-4.5": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "claude-opus-4.6": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "claude-opus-4.7": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "claude-opus-4.8": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "claude-opus-5": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "claude-opus-5-5": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "claude-opus-5.5": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "claude-sonnet-4": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "claude-sonnet-4-20250514": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "claude-sonnet-4-5": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "claude-sonnet-4-5-20250929": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "claude-sonnet-4-6": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "claude-sonnet-4-6-thinking": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "claude-sonnet-4-thinking": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "claude-sonnet-4.5": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "claude-sonnet-4.6": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "claude-sonnet-5": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "claude-sonnet-5-5": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "codex-auto-review": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "deepseek-v4.1-flash": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gemini-2.5-flash": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gemini-2.5-pro": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gemini-3-flash-preview": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gemini-3-pro-image": {"textOutput": false, "endpointTypes": ["image-generation", "gemini", "openai"], "contextLength": null, "source": "provider catalog"}, "gemini-3-pro-image-preview": {"textOutput": false, "endpointTypes": ["gemini", "openai", "image-generation"], "contextLength": null, "source": "provider catalog"}, "gemini-3-pro-preview": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gemini-3.1-flash-image": {"textOutput": false, "endpointTypes": ["image-generation", "gemini", "openai"], "contextLength": null, "source": "provider catalog"}, "gemini-3.1-flash-image-preview": {"textOutput": false, "endpointTypes": ["gemini", "openai", "image-generation"], "contextLength": null, "source": "provider catalog"}, "gemini-3.6-flash": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gemini-3.6-flash-high": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gemini-3.6-flash-low": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gemini-3.7-flash": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gemini-3.7-flash-high": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gemini-4-argon": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gemini-4-carbon": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gemini-nano-banana-2.1": {"textOutput": false, "endpointTypes": ["image-generation", "gemini", "openai"], "contextLength": null, "source": "provider catalog"}, "gpt-5.6-luna": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gpt-5.6-sol": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gpt-5.6-terra": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gpt-6-astra": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gpt-6-luna": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gpt-6-sol": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gpt-6.1-sol": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gpt-6.2-astra": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gpt-6.2-sol": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "gpt-image-2": {"textOutput": false, "endpointTypes": ["image-generation", "openai"], "contextLength": null, "source": "provider catalog"}, "gpt-image-2.5": {"textOutput": false, "endpointTypes": ["image-generation", "openai"], "contextLength": null, "source": "provider catalog"}, "gpt-image-2.6": {"textOutput": false, "endpointTypes": ["image-generation", "openai"], "contextLength": null, "source": "provider catalog"}, "grok-4-20": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "grok-4.20-0309-non-reasoning": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "grok-4.20-0309-reasoning": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "grok-4.20-multi-agent-0309": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "grok-4.20-multi-agent-xhigh": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "grok-4.3": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "grok-4.3-high": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "grok-4.5": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "grok-4.6": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "grok-build-0.1": {"textOutput": true, "endpointTypes": ["openai"], "contextLength": null, "source": "provider catalog"}, "grok-imagine-image": {"textOutput": false, "endpointTypes": ["image-generation", "openai"], "contextLength": null, "source": "provider catalog"}, "grok-imagine-image-quality": {"textOutput": false, "endpointTypes": ["image-generation", "openai"], "contextLength": null, "source": "provider catalog"}, "grok-imagine-video": {"textOutput": false, "endpointTypes": ["openai-video", "openai"], "contextLength": null, "source": "provider catalog"}, "seedream-v5-pro": {"textOutput": false, "endpointTypes": ["image-generation", "openai"], "contextLength": null, "source": "provider catalog"}, "特价渠道 Seedance 2.0 fast 720p（933）": {"textOutput": false, "endpointTypes": ["openai-video"], "contextLength": null, "source": "provider catalog"}, "特价渠道 Seedance 2.0 满血 720p (900)": {"textOutput": false, "endpointTypes": ["openai-video"], "contextLength": null, "source": "provider catalog"}, "smart-image": {"textOutput": false, "endpointTypes": ["image-generation"], "contextLength": null, "source": "provider catalog"}, "smart-video": {"textOutput": false, "endpointTypes": ["openai-video"], "contextLength": null, "source": "provider catalog"}}, "revision": "saved-local"}]
+[
+  {
+    "id": "official-openai",
+    "name": "OpenAI",
+    "vendor": "openai",
+    "protocol": "responses",
+    "baseUrl": "https://api.openai.com/v1",
+    "models": [
+      "chat-latest",
+      "gpt-4.1",
+      "gpt-4.1-2025-04-14",
+      "gpt-4.1-mini",
+      "gpt-4.1-mini-2025-04-14",
+      "gpt-4o",
+      "gpt-4o-2024-08-06",
+      "gpt-4o-2024-11-20",
+      "gpt-4o-mini",
+      "gpt-4o-mini-2024-07-18",
+      "gpt-4o-mini-transcribe",
+      "gpt-4o-mini-transcribe-2025-03-20",
+      "gpt-4o-mini-transcribe-2025-12-15",
+      "gpt-4o-mini-tts",
+      "gpt-4o-mini-tts-2025-03-20",
+      "gpt-4o-mini-tts-2025-12-15",
+      "gpt-4o-transcribe",
+      "gpt-4o-transcribe-diarize",
+      "gpt-5",
+      "gpt-5-2025-08-07",
+      "gpt-5-mini",
+      "gpt-5-mini-2025-08-07",
+      "gpt-5-nano",
+      "gpt-5-nano-2025-08-07",
+      "gpt-5-pro",
+      "gpt-5-pro-2025-10-06",
+      "gpt-5-search-api",
+      "gpt-5-search-api-2025-10-14",
+      "gpt-5.1",
+      "gpt-5.1-2025-11-13",
+      "gpt-5.2",
+      "gpt-5.2-2025-12-11",
+      "gpt-5.2-pro",
+      "gpt-5.2-pro-2025-12-11",
+      "gpt-5.3-codex",
+      "gpt-5.4",
+      "gpt-5.4-2026-03-05",
+      "gpt-5.4-mini",
+      "gpt-5.4-mini-2026-03-17",
+      "gpt-5.4-nano",
+      "gpt-5.4-nano-2026-03-17",
+      "gpt-5.4-pro",
+      "gpt-5.4-pro-2026-03-05",
+      "gpt-5.5",
+      "gpt-5.5-2026-04-23",
+      "gpt-5.5-pro",
+      "gpt-5.5-pro-2026-04-23",
+      "gpt-5.6-luna",
+      "gpt-5.6-sol",
+      "gpt-5.6-terra",
+      "gpt-6-astra",
+      "gpt-6-astra-healthcare",
+      "gpt-6-luna",
+      "gpt-6-sol",
+      "gpt-6.1-sol",
+      "gpt-6.1-sol-healthcare",
+      "gpt-6.1-terra",
+      "gpt-6.2-astra",
+      "gpt-6.2-astra-healthcare",
+      "gpt-6.2-sol",
+      "gpt-6.2-sol-healthcare",
+      "gpt-audio",
+      "gpt-audio-1.5",
+      "gpt-audio-2025-08-28",
+      "gpt-audio-mini",
+      "gpt-audio-mini-2025-12-15",
+      "gpt-image-2",
+      "gpt-image-2-2026-04-21",
+      "gpt-image-2.5-flare",
+      "gpt-image-2.5-flare-2026-09-08",
+      "gpt-image-2.5-sunburst",
+      "gpt-image-2.5-sunburst-2026-09-08",
+      "gpt-image-2.6-flare",
+      "gpt-image-2.6-sunburst",
+      "gpt-live-1",
+      "gpt-live-1.1",
+      "gpt-live-transcribe",
+      "gpt-realtime",
+      "gpt-realtime-1.5",
+      "gpt-realtime-2",
+      "gpt-realtime-2.1",
+      "gpt-realtime-2.1-mini",
+      "gpt-realtime-2025-08-28",
+      "gpt-realtime-mini",
+      "gpt-realtime-mini-2025-12-15",
+      "gpt-realtime-translate",
+      "gpt-realtime-whisper",
+      "gpt-transcribe",
+      "o3",
+      "o3-2025-04-16",
+      "omni-moderation-2024-09-26",
+      "omni-moderation-latest",
+      "text-embedding-3-large",
+      "text-embedding-3-small",
+      "text-embedding-ada-002",
+      "tts-1",
+      "tts-1-1106",
+      "tts-1-hd",
+      "tts-1-hd-1106",
+      "whisper-1"
+    ],
+    "defaultModel": "gpt-5.3-codex",
+    "modelInfo": {
+      "o3-2025-04-16": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5.2-2025-12-11": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-4.1-mini": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-4o-mini": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-image-2.5-sunburst": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-image-2.5-flare-2026-09-08": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-6-luna": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-6-astra-healthcare": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-4o-2024-11-20": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "omni-moderation-latest": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-realtime": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "tts-1-hd": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-realtime-1.5": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-realtime-2": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5-search-api": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5.5-2026-04-23": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5.1": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "whisper-1": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5.4-mini": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5-pro": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-realtime-whisper": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5.2-pro": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-live-1": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-image-2.6-sunburst": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5.4-mini-2026-03-17": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-image-2": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5.4-pro": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-realtime-mini-2025-12-15": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "text-embedding-ada-002": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-4o-mini-tts": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-4o-2024-08-06": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "o3": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-realtime-2.1": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-4.1": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5.5": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "text-embedding-3-large": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-6-sol": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-live-1.1": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-4o-mini-transcribe-2025-12-15": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5-2025-08-07": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "tts-1-1106": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5.5-pro": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5-pro-2025-10-06": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "chat-latest": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5.2-pro-2025-12-11": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-4o-mini-transcribe-2025-03-20": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-audio-2025-08-28": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5.4-pro-2026-03-05": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-realtime-translate": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5.6-sol": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5.5-pro-2026-04-23": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-6.2-astra": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-6.2-astra-healthcare": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "tts-1-hd-1106": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-realtime-mini": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5.4": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-4o-transcribe-diarize": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5.1-2025-11-13": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5.6-terra": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "text-embedding-3-small": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-audio-1.5": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-6-astra": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-6.1-terra": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-6.1-sol-healthcare": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-6.2-sol": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-4o": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-4o-mini-tts-2025-12-15": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-image-2-2026-04-21": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-4o-mini-transcribe": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-audio": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5.4-nano": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5.3-codex": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-audio-mini-2025-12-15": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-transcribe": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5-search-api-2025-10-14": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5-nano-2025-08-07": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-audio-mini": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-4o-mini-tts-2025-03-20": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5.2": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-4.1-mini-2025-04-14": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-4.1-2025-04-14": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-4o-mini-2024-07-18": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5.4-nano-2026-03-17": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-4o-transcribe": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-image-2.5-flare": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-6.1-sol": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-6.2-sol-healthcare": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-realtime-2.1-mini": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "tts-1": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5-mini": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "omni-moderation-2024-09-26": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5-mini-2025-08-07": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-realtime-2025-08-28": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5.4-2026-03-05": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-live-transcribe": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5-nano": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5.6-luna": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-image-2.5-sunburst-2026-09-08": {
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-image-2.6-flare": {
+        "contextLength": null,
+        "source": "provider catalog"
+      }
+    },
+    "revision": "initial"
+  },
+  {
+    "id": "saved-yinzi-conn-00ceea62-489d-4687-af10-c3bc8e9f8f00",
+    "name": "银子中转站",
+    "vendor": "custom",
+    "protocol": "chat",
+    "baseUrl": "https://api.yinziapi.top/v1",
+    "models": [
+      "GLM-5.4",
+      "KS-Qwen-2.1NEW 宽审版",
+      "KS-Z-Image 宽审版",
+      "MINIMAX H3 升级版",
+      "MINIMAX H3 极速版",
+      "MINIMAX H3 质量版",
+      "Seedance 2.0 fast 480-720p",
+      "Seedance 2.0 mini 480-720p",
+      "Seedance 2.0 满血 480-720p",
+      "Seedance 2.5 满血 480-720p",
+      "XN2-Seedance 2.5 满血 480-720p",
+      "claude-3-5-haiku-20241022",
+      "claude-3-5-sonnet-20240620",
+      "claude-3-5-sonnet-20241022",
+      "claude-3-7-sonnet-20250219",
+      "claude-fable-5",
+      "claude-fable-5-1",
+      "claude-fable-5.1",
+      "claude-haiku-4-5",
+      "claude-haiku-4-5-20251001",
+      "claude-haiku-4.5",
+      "claude-haiku-5-5",
+      "claude-opus-4-1-20250805",
+      "claude-opus-4-20250514",
+      "claude-opus-4-5",
+      "claude-opus-4-5-20251101",
+      "claude-opus-4-6",
+      "claude-opus-4-7",
+      "claude-opus-4-8",
+      "claude-opus-4.5",
+      "claude-opus-4.6",
+      "claude-opus-5",
+      "claude-opus-5-5",
+      "claude-opus-5-thinking",
+      "claude-opus-5.5",
+      "claude-sonnet-4-20250514",
+      "claude-sonnet-4-5",
+      "claude-sonnet-4-5-20250929",
+      "claude-sonnet-4-6",
+      "claude-sonnet-4-6-thinking",
+      "claude-sonnet-4.5",
+      "claude-sonnet-5",
+      "claude-sonnet-5-5",
+      "codex-auto-review",
+      "composer-2.5",
+      "deepseek-flash",
+      "deepseek-v4-flash",
+      "deepseek-v4-pro",
+      "deepseek-v4.1-flash",
+      "gemini-2.5-flash",
+      "gemini-2.5-flash-lite",
+      "gemini-2.5-pro",
+      "gemini-3-flash",
+      "gemini-3-flash-preview",
+      "gemini-3-pro-image",
+      "gemini-3-pro-image-preview",
+      "gemini-3.1-flash-image",
+      "gemini-3.1-flash-image-preview",
+      "gemini-3.1-flash-lite",
+      "gemini-3.1-pro-preview",
+      "gemini-3.5-flash",
+      "gemini-3.5-flash-lite",
+      "gemini-3.6-flash",
+      "gemini-3.7-flash",
+      "gemini-3.7-flash-tiered",
+      "gemini-3.8-flash",
+      "gemini-3.8-flash-high",
+      "gemini-3.8-flash-low",
+      "gemini-3.8-flash-medium",
+      "gemini-3.8-flash-tiered",
+      "gemini-4-argon",
+      "gemini-4-argon-high",
+      "gemini-4-argon-low",
+      "gemini-4-argon-medium",
+      "gemini-4-carbon",
+      "gemini-4-hydrogen",
+      "gemini-4-neon",
+      "gemini-nano-banana-2.1",
+      "glm-5.3",
+      "glm-5.3-flash",
+      "glm-5.4",
+      "gpt-4o-audio-preview",
+      "gpt-4o-realtime-preview",
+      "gpt-5.2",
+      "gpt-5.3-codex-spark",
+      "gpt-5.4",
+      "gpt-5.4-2026-03-05",
+      "gpt-5.4-openai-compact",
+      "gpt-5.5",
+      "gpt-5.5-openai-compact",
+      "gpt-5.6",
+      "gpt-5.6-luna",
+      "gpt-5.6-sol",
+      "gpt-5.6-sol-openai-compact",
+      "gpt-5.6-terra",
+      "gpt-6",
+      "gpt-6-astra",
+      "gpt-6-luna",
+      "gpt-6-sol",
+      "gpt-6.1-sol",
+      "gpt-6.1-terra",
+      "gpt-6.2-astra",
+      "gpt-6.2-sol",
+      "gpt-image-2",
+      "gpt-image-2-azure",
+      "gpt-image-2-native",
+      "gpt-image-2.5",
+      "gpt-image-2.5-flare",
+      "gpt-image-2.5-flare-azure",
+      "gpt-image-2.5-native-flare",
+      "gpt-image-2.5-native-sunburst",
+      "gpt-image-2.5-sunburst",
+      "gpt-image-2.6",
+      "gpt-image-2.6-exact",
+      "gpt-image-2.6-flare",
+      "gpt-image-2.6-sunburst",
+      "grok",
+      "grok-4-20",
+      "grok-4.20-multi-agent-xhigh",
+      "grok-4.3-high",
+      "grok-4.5",
+      "grok-4.5-latest",
+      "grok-4.6",
+      "grok-4.6-latest",
+      "grok-4.7",
+      "grok-4.7-latest",
+      "grok-build-latest",
+      "grok-composer",
+      "grok-composer-2.5-fast",
+      "grok-imagine",
+      "grok-imagine-edit",
+      "grok-imagine-image",
+      "grok-imagine-image-2.0",
+      "grok-imagine-image-2.0-latest",
+      "grok-imagine-image-2026-03-02",
+      "grok-imagine-image-pro",
+      "grok-imagine-image-quality",
+      "grok-imagine-image-quality-20260403",
+      "grok-imagine-image-quality-latest",
+      "grok-imagine-video",
+      "grok-imagine-video-1.5",
+      "grok-imagine-video-1.5-preview",
+      "grok-latest",
+      "kimi-k3",
+      "ld-Seedance 2.0 满血 720p",
+      "ld-Seedance 2.0 满血 720p（超分）",
+      "nano-banana",
+      "nano-banana-2",
+      "nano-banana-2.1",
+      "nano-banana-pro",
+      "nano-banana-v2",
+      "seedream-v5-pro",
+      "smart-image",
+      "smart-video",
+      "speech-02-hd",
+      "speech-02-turbo",
+      "speech-2.6-hd",
+      "speech-2.6-turbo",
+      "speech-2.8-hd",
+      "speech-2.8-turbo",
+      "官方渠道-Seedance 2.0 Fast 720p",
+      "官方渠道-Seedance 2.0 Mini 720p",
+      "官方渠道-Seedance 2.0 满血 720p",
+      "官方渠道-Seedance 2.5 满血 720p",
+      "特价官渠 Seedance 2.0 满血 720p（火山折扣）",
+      "特价渠道 MiniMax H3 480p-1080p [1eb6d53a]",
+      "特价渠道 MiniMax H3 480p-1080p [77e8ee7a]",
+      "特价渠道 Seedance 2.0 fast 480p（900）",
+      "特价渠道 Seedance 2.0 fast 720p（900）",
+      "特价渠道 Seedance 2.0 fast 720p（933）",
+      "特价渠道 Seedance 2.0 mini 720p",
+      "特价渠道 Seedance 2.0 满血 480p (933)",
+      "特价渠道 Seedance 2.0 满血 720p (900)",
+      "特价渠道 Seedance 2.0 满血 720p（933）",
+      "特价渠道 Seedance 2.5 满血 720p（可过真人）"
+    ],
+    "defaultModel": "claude-fable-5-1",
+    "modelInfo": {
+      "GLM-5.4": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "KS-Qwen-2.1NEW 宽审版": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "KS-Z-Image 宽审版": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "MINIMAX H3 升级版": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "MINIMAX H3 极速版": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "MINIMAX H3 质量版": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "Seedance 2.0 fast 480-720p": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "Seedance 2.0 mini 480-720p": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "Seedance 2.0 满血 480-720p": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "Seedance 2.5 满血 480-720p": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "XN2-Seedance 2.5 满血 480-720p": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-3-5-haiku-20241022": {
+        "textOutput": true,
+        "endpointTypes": [
+          "anthropic",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-3-5-sonnet-20240620": {
+        "textOutput": true,
+        "endpointTypes": [
+          "anthropic",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-3-5-sonnet-20241022": {
+        "textOutput": true,
+        "endpointTypes": [
+          "anthropic",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-3-7-sonnet-20250219": {
+        "textOutput": true,
+        "endpointTypes": [
+          "anthropic",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-fable-5": {
+        "textOutput": true,
+        "endpointTypes": [
+          "anthropic",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-fable-5-1": {
+        "textOutput": true,
+        "endpointTypes": [
+          "anthropic",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-fable-5.1": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-haiku-4-5": {
+        "textOutput": true,
+        "endpointTypes": [
+          "anthropic",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-haiku-4-5-20251001": {
+        "textOutput": true,
+        "endpointTypes": [
+          "anthropic",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-haiku-4.5": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-haiku-5-5": {
+        "textOutput": true,
+        "endpointTypes": [
+          "anthropic",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-opus-4-1-20250805": {
+        "textOutput": true,
+        "endpointTypes": [
+          "anthropic",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-opus-4-20250514": {
+        "textOutput": true,
+        "endpointTypes": [
+          "anthropic",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-opus-4-5": {
+        "textOutput": true,
+        "endpointTypes": [
+          "anthropic",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-opus-4-5-20251101": {
+        "textOutput": true,
+        "endpointTypes": [
+          "anthropic",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-opus-4-6": {
+        "textOutput": true,
+        "endpointTypes": [
+          "anthropic",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-opus-4-7": {
+        "textOutput": true,
+        "endpointTypes": [
+          "anthropic",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-opus-4-8": {
+        "textOutput": true,
+        "endpointTypes": [
+          "anthropic",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-opus-4.5": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-opus-4.6": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-opus-5": {
+        "textOutput": true,
+        "endpointTypes": [
+          "anthropic",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-opus-5-5": {
+        "textOutput": true,
+        "endpointTypes": [
+          "anthropic",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-opus-5-thinking": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-opus-5.5": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-sonnet-4-20250514": {
+        "textOutput": true,
+        "endpointTypes": [
+          "anthropic",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-sonnet-4-5": {
+        "textOutput": true,
+        "endpointTypes": [
+          "anthropic",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-sonnet-4-5-20250929": {
+        "textOutput": true,
+        "endpointTypes": [
+          "anthropic",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-sonnet-4-6": {
+        "textOutput": true,
+        "endpointTypes": [
+          "anthropic",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-sonnet-4-6-thinking": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-sonnet-4.5": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-sonnet-5": {
+        "textOutput": true,
+        "endpointTypes": [
+          "anthropic",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-sonnet-5-5": {
+        "textOutput": true,
+        "endpointTypes": [
+          "anthropic",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "codex-auto-review": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai",
+          "openai-response"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "composer-2.5": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "deepseek-flash": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "deepseek-v4-flash": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "deepseek-v4-pro": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "deepseek-v4.1-flash": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai",
+          "openai-response"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-2.5-flash": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-2.5-flash-lite": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-2.5-pro": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-3-flash": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-3-flash-preview": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-3-pro-image": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation",
+          "openai",
+          "gemini"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-3-pro-image-preview": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation",
+          "openai",
+          "gemini"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-3.1-flash-image": {
+        "textOutput": false,
+        "endpointTypes": [
+          "gemini",
+          "image-generation",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-3.1-flash-image-preview": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation",
+          "openai",
+          "gemini"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-3.1-flash-lite": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-3.1-pro-preview": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-3.5-flash": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-3.5-flash-lite": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-3.6-flash": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-3.7-flash": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-3.7-flash-tiered": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-3.8-flash": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-3.8-flash-high": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-3.8-flash-low": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-3.8-flash-medium": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-3.8-flash-tiered": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-4-argon": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-4-argon-high": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-4-argon-low": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-4-argon-medium": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-4-carbon": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-4-hydrogen": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-4-neon": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-nano-banana-2.1": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation",
+          "openai",
+          "gemini"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "glm-5.3": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "glm-5.3-flash": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "glm-5.4": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-4o-audio-preview": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-4o-realtime-preview": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5.2": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5.3-codex-spark": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5.4": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai",
+          "openai-response"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5.4-2026-03-05": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5.4-openai-compact": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5.5": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5.5-openai-compact": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5.6": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5.6-luna": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai",
+          "openai-response"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5.6-sol": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai",
+          "openai-response"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5.6-sol-openai-compact": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5.6-terra": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai",
+          "openai-response"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-6": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-6-astra": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai-response",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-6-luna": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai",
+          "openai-response"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-6-sol": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai",
+          "openai-response"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-6.1-sol": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-6.1-terra": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-6.2-astra": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-6.2-sol": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-image-2": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-image-2-azure": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-image-2-native": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-image-2.5": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-image-2.5-flare": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-image-2.5-flare-azure": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-image-2.5-native-flare": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-image-2.5-native-sunburst": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-image-2.5-sunburst": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-image-2.6": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-image-2.6-exact": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-image-2.6-flare": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-image-2.6-sunburst": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "grok": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "grok-4-20": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "grok-4.20-multi-agent-xhigh": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "grok-4.3-high": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "grok-4.5": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "grok-4.5-latest": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "grok-4.6": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai-response",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "grok-4.6-latest": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "grok-4.7": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "grok-4.7-latest": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "grok-build-latest": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "grok-composer": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "grok-composer-2.5-fast": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "grok-imagine": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "grok-imagine-edit": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "grok-imagine-image": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "grok-imagine-image-2.0": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "grok-imagine-image-2.0-latest": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "grok-imagine-image-2026-03-02": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "grok-imagine-image-pro": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "grok-imagine-image-quality": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "grok-imagine-image-quality-20260403": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "grok-imagine-image-quality-latest": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "grok-imagine-video": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "grok-imagine-video-1.5": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "grok-imagine-video-1.5-preview": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "grok-latest": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "kimi-k3": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "ld-Seedance 2.0 满血 720p": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "ld-Seedance 2.0 满血 720p（超分）": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "nano-banana": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "nano-banana-2": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "nano-banana-2.1": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "nano-banana-pro": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "nano-banana-v2": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "seedream-v5-pro": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "speech-02-hd": {
+        "textOutput": false,
+        "endpointTypes": [
+          "audio-speech"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "speech-02-turbo": {
+        "textOutput": false,
+        "endpointTypes": [
+          "audio-speech"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "speech-2.6-hd": {
+        "textOutput": false,
+        "endpointTypes": [
+          "audio-speech"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "speech-2.6-turbo": {
+        "textOutput": false,
+        "endpointTypes": [
+          "audio-speech"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "speech-2.8-hd": {
+        "textOutput": false,
+        "endpointTypes": [
+          "audio-speech"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "speech-2.8-turbo": {
+        "textOutput": false,
+        "endpointTypes": [
+          "audio-speech"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "官方渠道-Seedance 2.0 Fast 720p": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "官方渠道-Seedance 2.0 Mini 720p": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "官方渠道-Seedance 2.0 满血 720p": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "官方渠道-Seedance 2.5 满血 720p": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "特价官渠 Seedance 2.0 满血 720p（火山折扣）": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "特价渠道 MiniMax H3 480p-1080p [1eb6d53a]": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "特价渠道 MiniMax H3 480p-1080p [77e8ee7a]": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "特价渠道 Seedance 2.0 fast 480p（900）": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "特价渠道 Seedance 2.0 fast 720p（900）": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "特价渠道 Seedance 2.0 fast 720p（933）": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "特价渠道 Seedance 2.0 mini 720p": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "特价渠道 Seedance 2.0 满血 480p (933)": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "特价渠道 Seedance 2.0 满血 720p (900)": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "特价渠道 Seedance 2.0 满血 720p（933）": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "特价渠道 Seedance 2.5 满血 720p（可过真人）": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "smart-video": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "smart-image": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      }
+    },
+    "revision": "6540d87e-dd9f-4bcd-b44c-53fc7ff349fe"
+  },
+  {
+    "id": "saved-tideverse-1",
+    "name": "TideVerse · API 站点 文本",
+    "vendor": "custom",
+    "protocol": "chat",
+    "baseUrl": "https://tideverse.cn/v1",
+    "models": [
+      "KS-Qwen-2.1NEW 宽审版",
+      "KS-Z-Image 宽审版",
+      "MINIMAX H3 升级版",
+      "MINIMAX H3 极速版",
+      "MINIMAX H3 质量版",
+      "Seedance 2.0 face fast 480-720p",
+      "Seedance 2.0 face mini 480-720p",
+      "Seedance 2.0 fast 480-720p",
+      "Seedance 2.0 fast 宽审版",
+      "Seedance 2.0 mini 480-720p",
+      "Seedance 2.0 mini 宽审版",
+      "Seedance 2.0 pro 宽审版",
+      "Seedance 2.0 满血 480-720p",
+      "Seedance 2.0-face 480-4K",
+      "Seedance 2.0-face 480-720p",
+      "Seedance 2.0-native",
+      "Seedance 2.5 face flash 480-720p",
+      "Seedance 2.5 flash 宽审版",
+      "Seedance 2.5 宽审版",
+      "Seedance 2.5 满血 480-720p",
+      "Seedance 2.5-face 480-1080p",
+      "Seedance 2.5-face 480-4K",
+      "Seedance 2.5-native",
+      "claude-3-5-haiku-20241022",
+      "claude-3-5-sonnet-20240620",
+      "claude-3-5-sonnet-20241022",
+      "claude-3-7-sonnet-20250219",
+      "claude-fable-5",
+      "claude-fable-5-1",
+      "claude-fable-5.1",
+      "claude-haiku-4-5",
+      "claude-haiku-4-5-20251001",
+      "claude-haiku-4.5",
+      "claude-haiku-5-5",
+      "claude-opus-4-1-20250805",
+      "claude-opus-4-20250514",
+      "claude-opus-4-5",
+      "claude-opus-4-5-20251101",
+      "claude-opus-4-6",
+      "claude-opus-4-7",
+      "claude-opus-4-8",
+      "claude-opus-4.5",
+      "claude-opus-4.6",
+      "claude-opus-4.7",
+      "claude-opus-4.8",
+      "claude-opus-5",
+      "claude-opus-5-5",
+      "claude-opus-5.5",
+      "claude-sonnet-4",
+      "claude-sonnet-4-20250514",
+      "claude-sonnet-4-5",
+      "claude-sonnet-4-5-20250929",
+      "claude-sonnet-4-6",
+      "claude-sonnet-4-6-thinking",
+      "claude-sonnet-4-thinking",
+      "claude-sonnet-4.5",
+      "claude-sonnet-4.6",
+      "claude-sonnet-5",
+      "claude-sonnet-5-5",
+      "codex-auto-review",
+      "deepseek-v4.1-flash",
+      "gemini-2.5-flash",
+      "gemini-2.5-pro",
+      "gemini-3-flash-preview",
+      "gemini-3-pro-image",
+      "gemini-3-pro-image-preview",
+      "gemini-3-pro-preview",
+      "gemini-3.1-flash-image",
+      "gemini-3.1-flash-image-preview",
+      "gemini-3.6-flash",
+      "gemini-3.6-flash-high",
+      "gemini-3.6-flash-low",
+      "gemini-3.7-flash",
+      "gemini-3.7-flash-high",
+      "gemini-4-argon",
+      "gemini-4-carbon",
+      "gemini-nano-banana-2.1",
+      "gpt-5.6-luna",
+      "gpt-5.6-sol",
+      "gpt-5.6-terra",
+      "gpt-6-astra",
+      "gpt-6-luna",
+      "gpt-6-sol",
+      "gpt-6.1-sol",
+      "gpt-6.2-astra",
+      "gpt-6.2-sol",
+      "gpt-image-2",
+      "gpt-image-2.5",
+      "gpt-image-2.6",
+      "grok-4-20",
+      "grok-4.20-0309-non-reasoning",
+      "grok-4.20-0309-reasoning",
+      "grok-4.20-multi-agent-0309",
+      "grok-4.20-multi-agent-xhigh",
+      "grok-4.3",
+      "grok-4.3-high",
+      "grok-4.5",
+      "grok-4.6",
+      "grok-build-0.1",
+      "grok-imagine-image",
+      "grok-imagine-image-quality",
+      "grok-imagine-video",
+      "seedream-v5-pro",
+      "smart-image",
+      "smart-video",
+      "特价渠道 Seedance 2.0 fast 720p（933）",
+      "特价渠道 Seedance 2.0 满血 720p (900)"
+    ],
+    "defaultModel": "gpt-6.1-sol",
+    "modelInfo": {
+      "KS-Qwen-2.1NEW 宽审版": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "KS-Z-Image 宽审版": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "MINIMAX H3 升级版": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "MINIMAX H3 极速版": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "MINIMAX H3 质量版": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "Seedance 2.0 face fast 480-720p": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "Seedance 2.0 face mini 480-720p": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "Seedance 2.0 fast 480-720p": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "Seedance 2.0 fast 宽审版": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "Seedance 2.0 mini 480-720p": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "Seedance 2.0 mini 宽审版": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "Seedance 2.0 pro 宽审版": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "Seedance 2.0 满血 480-720p": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "Seedance 2.0-face 480-4K": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "Seedance 2.0-face 480-720p": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "Seedance 2.0-native": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "Seedance 2.5 face flash 480-720p": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "Seedance 2.5 flash 宽审版": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "Seedance 2.5 宽审版": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "Seedance 2.5 满血 480-720p": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "Seedance 2.5-face 480-1080p": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "Seedance 2.5-face 480-4K": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "Seedance 2.5-native": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-3-5-haiku-20241022": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-3-5-sonnet-20240620": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-3-5-sonnet-20241022": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-3-7-sonnet-20250219": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-fable-5": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-fable-5-1": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-fable-5.1": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-haiku-4-5": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-haiku-4-5-20251001": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-haiku-4.5": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-haiku-5-5": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-opus-4-1-20250805": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-opus-4-20250514": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-opus-4-5": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-opus-4-5-20251101": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-opus-4-6": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-opus-4-7": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-opus-4-8": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-opus-4.5": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-opus-4.6": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-opus-4.7": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-opus-4.8": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-opus-5": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-opus-5-5": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-opus-5.5": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-sonnet-4": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-sonnet-4-20250514": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-sonnet-4-5": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-sonnet-4-5-20250929": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-sonnet-4-6": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-sonnet-4-6-thinking": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-sonnet-4-thinking": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-sonnet-4.5": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-sonnet-4.6": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-sonnet-5": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "claude-sonnet-5-5": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "codex-auto-review": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "deepseek-v4.1-flash": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-2.5-flash": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-2.5-pro": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-3-flash-preview": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-3-pro-image": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation",
+          "gemini",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-3-pro-image-preview": {
+        "textOutput": false,
+        "endpointTypes": [
+          "gemini",
+          "openai",
+          "image-generation"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-3-pro-preview": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-3.1-flash-image": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation",
+          "gemini",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-3.1-flash-image-preview": {
+        "textOutput": false,
+        "endpointTypes": [
+          "gemini",
+          "openai",
+          "image-generation"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-3.6-flash": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-3.6-flash-high": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-3.6-flash-low": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-3.7-flash": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-3.7-flash-high": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-4-argon": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-4-carbon": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gemini-nano-banana-2.1": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation",
+          "gemini",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5.6-luna": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5.6-sol": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-5.6-terra": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-6-astra": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-6-luna": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-6-sol": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-6.1-sol": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-6.2-astra": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-6.2-sol": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-image-2": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-image-2.5": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "gpt-image-2.6": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "grok-4-20": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "grok-4.20-0309-non-reasoning": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "grok-4.20-0309-reasoning": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "grok-4.20-multi-agent-0309": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "grok-4.20-multi-agent-xhigh": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "grok-4.3": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "grok-4.3-high": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "grok-4.5": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "grok-4.6": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "grok-build-0.1": {
+        "textOutput": true,
+        "endpointTypes": [
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "grok-imagine-image": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "grok-imagine-image-quality": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "grok-imagine-video": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "seedream-v5-pro": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation",
+          "openai"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "特价渠道 Seedance 2.0 fast 720p（933）": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "特价渠道 Seedance 2.0 满血 720p (900)": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "smart-image": {
+        "textOutput": false,
+        "endpointTypes": [
+          "image-generation"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      },
+      "smart-video": {
+        "textOutput": false,
+        "endpointTypes": [
+          "openai-video"
+        ],
+        "contextLength": null,
+        "source": "provider catalog"
+      }
+    },
+    "revision": "saved-local"
+  }
+]

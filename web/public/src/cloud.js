@@ -143,6 +143,7 @@ export function cloudRepo(user) {
     async members(boardId) {
       const { data, error } = await sb.rpc('list_board_members', { p_board: boardId });
       fail(error);
+      const extra=await sb.from('board_members').select('user_id,mentor_id,assignment,added_by').eq('board_id',boardId);fail(extra.error);for(const m of data)Object.assign(m,extra.data.find(x=>x.user_id===m.user_id));
       for (const m of data) nameCache.set(m.user_id, m.display_name || m.email);
       return data;
     },
@@ -152,8 +153,8 @@ export function cloudRepo(user) {
       fail(error);
       return data;
     },
-    async createInvite(boardId, role) {
-      const { data, error } = await sb.rpc('create_invite', { p_board: boardId, p_role: role });
+    async createInvite(boardId, role,mentor,assignment='') {
+      const { data, error } = await sb.rpc(mentor?'create_mentored_invite':'create_invite', { p_board: boardId, p_role: role,...(mentor?{p_mentor:mentor,p_assignment:assignment}:{}) });
       fail(error);
       return data[0];
     },

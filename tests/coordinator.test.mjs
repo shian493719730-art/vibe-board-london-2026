@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {coordinate,indexBoard,retrieveSources,validateProposal,normalizeAnswer} from '../web/shared/coordinator.js';
+import {coordinate,indexBoard,retrieveSources,validateProposal,normalizeAnswer} from '../shared/coordinator.js';
 const context={projectIds:['p1'],linkIds:['l1']};
 test('retrieval excludes pending and rejected outputs; preserves confirmed provenance',()=>{
  const sources=indexBoard({doc:{items:[{id:'p1',type:'project',title:'Booking',brief:'Library',outputs:[{id:'ok',status:'confirmed',kind:'Task sheet',data:{summary:'Original criteria'}},{id:'pending',status:'pending',data:{summary:'UNAPPROVED'}},{id:'no',status:'rejected',data:{summary:'REJECTED'}}]}]}});

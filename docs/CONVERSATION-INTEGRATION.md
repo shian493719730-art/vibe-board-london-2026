@@ -1,60 +1,7 @@
-# Vibe Board 新方案整合记录
+# Conversation integration · release 17
 
-日期：2026-12-11（伦敦时间）。参考：用户提供的 files.zip / PLAN-FULL.md 与 design/preview。
+The application now uses the supplied conversation-first design: a collapsible global sidebar, private conversation history, central streaming conversation, and a board/document/source workspace. Five full-mode entries are Chat, Inbox, Projects, Knowledge and Management. New members can use the three-entry beginner mode and eight-step growth path. Mobile layouts use four bottom tabs; Management is desktop-only.
 
-## 已发布
+The 43-feature implementation map, actual verification and external setup requirements are recorded in [FEATURES](FEATURES.md). This release also includes bounded dependency plans, role-specific work packets, independent review and candidate judging, model budgets, safe rendering, sourced onboarding, scheduled private briefs, selected native Codex relay and optional local speech.
 
-原网址：https://vibe-board-london-2026.shian493719370.chatgpt.site
-
-Sites 版本 14，源码 b4af9b221f9128df0c6560bc158ef977d14dbca3。保留原公开访问范围。
-
-## 本轮已接入
-
-- 对话作为默认首页，左导航 + 会话列表 + 对话 + 右工作区；沿用参考的字体、主色、边框、圆角和主要尺寸，增加平板及手机适配。
-- 收件箱、项目列表/卡片/依赖计划、项目详情、知识、成员管理、岗位、模型、授权、用量、审计与新人上手入口。
-- 真实画板检索；只把已确认成果纳入成果上下文；引用能打开材料原文。项目、讨论、交接、FAQ、文档和术语支持索引。
-- 新建/搜索/固定对话，本机 IndexedDB 保存，旧统筹对话迁移；Supabase 私有对话、显式团队共享及 Realtime 更新。
-- 建卡、笔记、截止日期、决定、岗位执行、交接预览、圆桌预览、文档、提问共九类提议。模型不会直接执行。审阅者不能执行改动画板的提议。
-- 建卡、笔记、日期和未改动的文档支持逐项撤销；发生后续修改时拒绝覆盖。已经记录的讨论/决定及交接保持记录，不提供伪撤销。
-- 支持协议时传递真实文本流；完整响应连接保留整块返回路径。停止接收、重试、重新生成、编辑重问和真实步骤可见；停止接收不保证供应商停止计费。
-- 专业岗位的成果进入待确认；圆桌结果可折叠回到对话，并把建议决定继续作为待确认提议。
-- 两至三个模型使用相同项目上下文竞稿，候选失败分别展示；人工选中的版本进入待确认成果。
-- 自定义岗位：职责、边界、颜色、阶段、默认模型档位和输出字段；服务端验证岗位定义及必填输出字段。
-- 会议文本/字幕整理入口，带来源的团队 FAQ，文档编辑及 Markdown / Word 兼容格式导出；改写可复用前一条回答的材料。
-- 画板阅读模式、路径高亮、线路图、故事板、人员泳道、导览和保留权限的视角链接。
-- 数据库追加式审计：发布、邀请、成员调整、撤权、交接；成员不能修改或删除日志，也不能冒充数据库触发器来源。
-- 原有 Supabase Auth、邀请、私有附件、版本冲突处理、全模型目录/绑定、画板编辑和受限键鼠接力均保留。
-
-## 本轮验证
-
-- 工作区自动检查 35 项通过；公开仓库构建与 30 项检查通过。
-- 真实 Supabase PostgreSQL 中 11 项权限/审计事务检查通过，使用隔离的虚构身份和测试数据，全部回滚。不是浏览器里的两个独立账号验收。
-- 线上首页、脚本、新样式、THREE/Vanta 资源返回 200；匿名调用统筹接口返回 401。
-- 模型协议采用模拟供应商流验证；本轮没有新增收费模型调用。以前完成的模型兼容性证据保持原日期和范围。
-
-## 仍需继续实现或配置
-
-这次是新方案的核心产品整合，不能视作完整 43 项计划全部验收。
-
-| 范围 | 当前情况 |
-| --- | --- |
-| 浏览器视觉与完整端到端 | 当前会话没有可用浏览器控制工具，未做新版页面逐屏视觉检查或新的真人多账号浏览器流程 |
-| 引用质量 | 验证了来源 ID、权限和上下文边界；尚未完成方案要求的 30 题语义评测 |
-| @ 提及 | 支持岗位/命令提示和语义指令；项目/人的结构化选择、完整通知定向仍需补齐 |
-| 新人流程 | 已有上手页、简报和首项贡献入口；五题小测与成员完成状态尚未实现 |
-| 会议与文档 | 目前导入文本/字幕，不支持直接读取 Word；导出为 Word 可打开的 HTML .doc，尚非原生 .docx |
-| 竞稿 | 支持人工选一版；模型合并候选尚未实现 |
-| 画板表现 | 已有读取视图与导览；只看本人、常驻完整图例、等待老化、演示层、嵌入大屏与视频剧场导出仍需补齐 |
-| 任务调度 | 维持实际模型目录、岗位分配、上下文和可见执行；六节点 DAG、级联、熔断、质量评分与 5% 探索尚未实现 |
-| 费用与安全策略 | 展示已记录成果和用量；价格表、服务端硬预算、脱敏及地区/本机模型强制策略尚未实现；缺少用量不显示为零费用 |
-| 组织 | 当前仍以画板成员/权限为边界；组织、组织策略、组织 SSO 尚未实现 |
-| IM 与外部数据 | Slack/飞书/钉钉/企业微信/Jira/GitHub 连接器未配置或接通，不显示为已连接；对外消息仍需逐次预览和本人确认 |
-| 审计本机端 | 云端追加式日志已实现；本机当前为设备记录，尚不是服务端 JSONL 审计文件 |
-| 项目沉淀 | FAQ/文档可用；自动高频聚类、公司模板、跨画板经验检索、可配置健康预警与交接会助手尚未实现 |
-
-## 证据与代码
-
-- 新前端：web/public/src/conversation.js、workspace-pages.js、board-reading.js、compare.js、threads.js；样式 design-v2.css。
-- 统筹合约与协议：web/shared/coordinator.js、stream.js、custom-roles.js。
-- 云端：supabase/005-conversations.sql、006-audit.sql，均已应用到独立 Vibe Board 项目。
-- 本地验证记录；公开仓库仅保留测试代码，不发布用户工作区数据。
+Do not interpret a code entry, mock response or fictional fixture as a real employer application or a live organization connector. Native job testing awaits renewed user permission; every actual outgoing message still requires the exact sender, recipient, body and attachment preview.

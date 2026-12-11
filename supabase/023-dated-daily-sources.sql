@@ -1,0 +1,15 @@
+begin;
+create or replace function public.generate_daily_briefs() returns integer language plpgsql security definer set search_path=public as $$
+declare s record;brief uuid;body_text text;material jsonb;created integer=0;local_day date;
+begin
+ for s in select sch.*,b.name,b.version,b.doc from workspace_brief_schedules sch join board_members bm on bm.board_id=sch.board_id and bm.user_id=sch.user_id join boards b on b.id=sch.board_id where sch.enabled loop
+  local_day=(now() at time zone s.timezone)::date;if (now() at time zone s.timezone)::time<s.time_of_day or exists(select 1 from workspace_daily_briefs where board_id=s.board_id and user_id=s.user_id and day=local_day) then continue;end if;
+  select coalesce(jsonb_agg(jsonb_build_object('id','project:'||(i->>'id'),'title',i->>'title','kind','project','status',i->>'status','confirmedOutputs',(select count(*) from jsonb_array_elements((case when jsonb_typeof(i->'outputs')='array' then i->'outputs' else '[]'::jsonb end)) o where o->>'status'='confirmed'),'pendingOutputs',(select count(*) from jsonb_array_elements((case when jsonb_typeof(i->'outputs')='array' then i->'outputs' else '[]'::jsonb end)) o where o->>'status'='pending'),'text',concat_ws(E'\n',i->>'title','Status field: '||(i->>'status'),'Responsible role: '||(i->>'ownerRole'),'Confirmed outputs: '||(select count(*)::text from jsonb_array_elements((case when jsonb_typeof(i->'outputs')='array' then i->'outputs' else '[]'::jsonb end)) o where o->>'status'='confirmed'),'Due: '||(i->>'due'),'Brief: '||(i->>'brief')))),'[]') into material from jsonb_array_elements(case when jsonb_typeof(s.doc->'items')='array' then s.doc->'items' else '[]'::jsonb end) i where i->>'type'='project';
+  material=material||coalesce((select jsonb_agg(jsonb_build_object('id','discussion:'||d.id,'title',d.kind,'text',d.body,'at',d.created_at,'kind',d.kind)) from(select * from discussions where board_id=s.board_id and created_at>=now()-interval '24 hours' order by created_at desc limit 15) d),'[]');
+  material=material||coalesce((select jsonb_agg(jsonb_build_object('id','handoff:'||h.id,'title','Confirmed handoff','text',h.summary,'at',h.created_at,'kind','handoff')) from(select * from handoffs where board_id=s.board_id and created_at>=now()-interval '24 hours' order by created_at desc limit 10) h),'[]');
+  body_text=s.name||' · published version '||s.version||E'\n'||(select string_agg((x->>'title')||': '||(x->>'text'),E'\n\n') from jsonb_array_elements(material) x);body_text=left(coalesce(body_text,s.name||': no recorded work yet.'),50000);
+  insert into workspace_daily_briefs(board_id,user_id,day,board_version,body,sources) values(s.board_id,s.user_id,local_day,s.version,body_text,material) on conflict do nothing returning id into brief;
+  if brief is not null then insert into workspace_notifications(board_id,recipient_id,actor_id,kind,reference_id,body) values(s.board_id,s.user_id,s.user_id,'brief',brief::text,'Your daily source digest is ready: '||s.name);created=created+1;end if;
+ end loop;return created;
+end $$;
+commit;

@@ -1,6 +1,6 @@
 [
   {
-    "id": "my-openai",
+    "id": "official-openai",
     "name": "My OpenAI connection",
     "protocol": "responses",
     "baseUrl": "https://api.openai.com/v1",

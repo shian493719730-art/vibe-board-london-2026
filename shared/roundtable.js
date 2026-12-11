@@ -53,6 +53,7 @@ export const blocksDiscussion = error => [401, 403, 429].includes(error?.status)
 // Every selected role speaks at most once per round; a nomination cannot create a loop or expand the roster.
 export async function conductDiscussion({topic, who, rounds = 1, auto = true, project, transcript = [], turn, summarize, stopped = () => false, onUpdate = () => {}}) {
   const unavailable = new Set();
+  rounds=Math.max(1,Math.min(3,rounds));
   const update = state => onUpdate({...state, transcript});
   for (let round = 1; round <= rounds; round++) {
     const pending = [...new Set(who)].filter(r => ROUND_TABLE_ROLES.includes(r) && !unavailable.has(r));
@@ -61,7 +62,7 @@ export async function conductDiscussion({topic, who, rounds = 1, auto = true, pr
       const role = selected.role;
       pending.splice(pending.indexOf(role), 1);
       update({status: 'speaking', speaking: role, round, reason: selected.reason});
-      try { transcript.push(await turn({role, round, rounds, transcript: transcript.filter(x => !x.failed)})); }
+      try { const contribution=await turn({role, round, rounds, transcript: transcript.filter(x => !x.failed)});transcript.push({...contribution,round});update({status:'contributed',round}); }
       catch (error) {
         transcript.push({role, text: error.message, failed: true});
         unavailable.add(role);
@@ -69,6 +70,7 @@ export async function conductDiscussion({topic, who, rounds = 1, auto = true, pr
       }
     }
     if (stopped()) { update({status: 'stopped'}); return {transcript, stopped: true}; }
+    const current=transcript.filter(x=>x.round===round&&!x.failed);if(current.length>=2&&current.slice(-2).every(x=>x.settled||x.noAddition)){update({status:'settled',round});break;}
   }
   const successful = transcript.filter(x => !x.failed);
   if (!successful.length) { update({status: 'empty'}); return {transcript}; }

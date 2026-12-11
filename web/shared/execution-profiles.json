@@ -1,0 +1,75 @@
+{
+  "checkedAt": "2026-12-11T19:40:28.851665+00:00",
+  "scope": "Fictional grounded evaluation; JSON/schema/coverage only, not general semantic quality. Applied only with current passed connection verification.",
+  "models": {
+    "official-openai::gpt-5.3-codex": {
+      "roles": {
+        "orchestrator": {
+          "passed": 40,
+          "failed": 0,
+          "medianMs": 2587.0
+        },
+        "analyst": {
+          "passed": 10,
+          "failed": 0,
+          "medianMs": 5568.0
+        },
+        "planner": {
+          "passed": 10,
+          "failed": 0,
+          "medianMs": 5729.0
+        },
+        "maker": {
+          "passed": 10,
+          "failed": 0,
+          "medianMs": 2807.5
+        },
+        "coordinator": {
+          "passed": 10,
+          "failed": 0,
+          "medianMs": 2743.5
+        },
+        "archivist": {
+          "passed": 10,
+          "failed": 0,
+          "medianMs": 4817.0
+        }
+      },
+      "base": "https://api.openai.com/v1",
+      "verificationCheckedAt": "2026-12-11T05:23:14.288Z"
+    },
+    "saved-tideverse-1::claude-3-5-sonnet-20240620": {
+      "roles": {
+        "reviewer": {
+          "passed": 0,
+          "failed": 3,
+          "medianMs": 4706
+        }
+      },
+      "base": "https://tideverse.cn/v1",
+      "verificationCheckedAt": "2026-12-10T19:40:58.392Z"
+    },
+    "saved-yinzi-conn-00ceea62-489d-4687-af10-c3bc8e9f8f00::claude-opus-4-5": {
+      "roles": {
+        "reviewer": {
+          "passed": 7,
+          "failed": 3,
+          "medianMs": 4180.5
+        }
+      },
+      "base": "https://api.yinziapi.top/v1",
+      "verificationCheckedAt": "2026-12-10T19:38:19.006Z"
+    },
+    "saved-tideverse-1::claude-3-5-sonnet-20241022": {
+      "roles": {
+        "reviewer": {
+          "passed": 1,
+          "failed": 0,
+          "medianMs": 3666
+        }
+      },
+      "base": "https://tideverse.cn/v1",
+      "verificationCheckedAt": "2026-12-10T19:40:59.274Z"
+    }
+  }
+}

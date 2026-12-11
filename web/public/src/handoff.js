@@ -1,15 +1,17 @@
+import {learn} from './first-steps.js';
 import { h, icon, modal, toast, fmtTime, fmtBytes, clear } from './ui.js';
 import { AI_ROLES } from '../../shared/roles.js';
 import { S, emit, item, canEdit } from './store.js';
 import { t } from './i18n.js';
-import { receivedFor, renderData } from './work.js';
+import { receivedFor, renderData,runAgent } from './work.js';
 
-export function openHandoff(linkId) {
+export function openHandoff(linkId,options={}) {
   const l = S.doc.links.find((x) => x.id === linkId);
   const A = l && item(l.from), B = l && item(l.to);
   if (!A || !B || A.type !== 'project' || B.type !== 'project') { toast('只能在两个项目卡之间交接。'); return; }
   if (!canEdit()) { toast('审阅者不能发起交接。'); return; }
 
+  const next=h('input',{type:'checkbox',checked:!!options.runNext}),boardId=S.board.id,userId=S.user?.id;
   const own = (A.outputs || []).filter((o) => o.status === 'confirmed');
   const pending = (A.outputs || []).filter((o) => o.status === 'pending');
   // 沿链转交：上游收到的任务单默认继续往下传，保证验收员能拿到原任务单
@@ -61,27 +63,29 @@ export function openHandoff(linkId) {
       pending.length ? h('p.muted.small', {}, `另有 ${pending.length} 份待确认的成果不会被传递。`) : null,
       h('label.lbl', {}, '附件'),
       atts.length ? attBoxes : h('p.empty', {}, '没有附件。'),
-      preview),
+      preview,h('label',{},next,S.lang==='en'?'After this confirmed handoff, ask the downstream role to draft the next output (1 real model call).':'确认本次交接后，让下游岗位起草下一份成果（1 次真实模型调用）。')),
     actions: [
       { label: '取消' },
       {
         label: '确认交给下游', primary: true, keepOpen: true, tip: '按上面的预览生成交接记录。确认后不可修改，下游 AI 岗位只读取这里确认的材料',
         onClick: async (_e, close) => {
           const pickedOut = candidates.filter((c, i) => outBoxes[i].querySelector('input').checked)
-            .map((c) => ({ id: c.o.id, kind: c.o.kind, role: c.o.role, data: c.o.data, via: c.o.via || null }));
+            .map((c) => ({ id: c.o.id, kind: c.o.kind, role: c.o.role, data: c.o.data, provider:c.o.provider||null,model:c.o.model||null,meterRunId:c.o.meterRunId||null,status:'confirmed', via: c.o.via || null }));
           const pickedAtt = atts.filter((a, i) => attBoxes[i].querySelector('input').checked);
           if (!pickedOut.length && !summary.value.trim()) { toast('请至少填写摘要或选择一份成果。'); return; }
           try {
+            if(S.board?.id!==boardId||S.user?.id!==userId||!canEdit())throw Error('Board or account changed.');
             const rec = await S.repo.addHandoff(S.board.id, {
               link_id: l.id, from_item: A.id, to_item: B.id, summary: summary.value.trim(),
               payload: { fromTitle: A.title, toTitle: B.title, outputs: pickedOut, attachments: pickedAtt },
             });
             if (!S.handoffs.find((x) => x.id === rec.id)) S.handoffs.push(rec);
-            emit('handoffs');
+            emit('handoffs');learn('handoff');
             close();
             S.fx?.baton?.(l.id);
             S.repo?.snapshot?.(S.board.id, S.doc, `交接给「${B.title}」`);
             toast(`已交给「${B.title}」`, 'ok');
+            if(next.checked&&S.board?.id===boardId&&S.user?.id===userId)runAgent(B.id,B.ownerRole,S.lang==='en'?'Continue from the newly confirmed handoff. Follow the original task sheet.':'依据刚确认的交接继续工作，遵循原任务单。',{callApproved:true});
           } catch (e) {
             toast(`交接没有完成：${e.message}`, 'error', 6000);
           }

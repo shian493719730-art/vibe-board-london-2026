@@ -1,0 +1,9 @@
+export function validateBrief(value,sources,{day,timezone='Europe/London'}={}){
+ const fail=m=>{throw Object.assign(Error(m),{code:'format'});},byId=new Map(sources.map(s=>[s.id,s])),previous=new Date(day+'T12:00:00Z');previous.setUTCDate(previous.getUTCDate()-1);const yesterday=previous.toISOString().slice(0,10),localDay=at=>new Intl.DateTimeFormat('en-CA',{timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(at));
+ for(const key of ['yesterday','today','waiting']){if(!Array.isArray(value[key])||value[key].length>8)fail('Use bounded daily-brief sections.');for(const item of value[key]){if(typeof item.text!=='string'||!item.text.trim()||item.text.length>1500||!Array.isArray(item.sources)||!item.sources.length||item.sources.some(id=>!byId.has(id)))fail('Each brief item needs real supporting sources.');if(key==='yesterday'){const dated=item.sources.map(id=>byId.get(id)).filter(s=>s.at);if(!dated.length||dated.some(s=>localDay(s.at)!==yesterday))fail('Yesterday requires an event dated on the previous local calendar day. Undated status snapshots are not yesterday events.');}}}
+ if(!Array.isArray(value.uncertainties)||value.uncertainties.some(s=>typeof s!=='string'))fail('List remaining uncertainties explicitly.');return value;
+}
+export function formatBrief(value,lang='en'){
+ const zh=lang==='zh',sections=[['yesterday',zh?'昨天 · 有日期的事件':'Yesterday · dated events'],['today',zh?'今天 · 建议优先事项':'Today · suggested priorities'],['waiting',zh?'谁在等谁 · 明确记录':'Who waits for whom · recorded dependencies']];
+ return sections.map(([key,title])=>title+'\n'+(value[key].length?value[key].map(item=>'- '+item.text+' ['+item.sources.join(', ')+']').join('\n'):zh?'没有相应记录。':'No corresponding record.')).join('\n\n')+(value.uncertainties.length?'\n\n'+(zh?'待确认':'Uncertainties')+'\n'+value.uncertainties.map(x=>'- '+x).join('\n'):'');
+}

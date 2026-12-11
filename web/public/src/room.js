@@ -1,7 +1,9 @@
+import {projectPassport} from './company-knowledge.js';
+import {processDetails} from './runtime-settings.js';
 import { h, icon, clear, modal, toast, fmtTime, fmtBytes, uid, confirmDialog, keepFields } from './ui.js';
 import { AI_ROLES, HUMAN_ROLES, STAGES, STATUS } from '../../shared/roles.js';
 import { S, on, commit, item, canEdit, linksFrom, handoffsTo, handoffsFrom } from './store.js';
-import { runAgent, retry, setOutputStatus, renderData, receivedFor } from './work.js';
+import { runAgent, retry, setOutputStatus, editOutput, renderData, receivedFor } from './work.js';
 import { roleBadge, STATUS_TIPS, markSeen } from './board.js';
 import { timelinePane, openRetro } from './journal.js';
 import {effectiveRoute} from './model-badges.js';
@@ -120,10 +122,13 @@ function outputsPane(p, edit) {
         h('div', {}, h('div.output-kind', {}, `${o.kind}`, h('span.muted', {}, `　${role?.name || '真人'}　${fmtTime(o.at)}`)),
           h('div.output-title', {'data-user-content':'1'}, o.data?.title || o.kind)),
         h(`span.pill.o-${o.status}`, { tip: { pending: '待确认：确认后才会算完成，也才能交接给下游', confirmed: '已确认：可以随交接传给下游', rejected: '已退回：不会被交接，也不会被 AI 读取' }[o.status] }, stName)),
+      h('button.btn.sm',{type:'button',onclick:()=>projectPassport(p)},S.lang==='en'?'Project passport':'项目名片'),
       o.data?.summary ? h('p.output-summary', {'data-user-content':'1'}, o.data.summary) : null,
       o.demo || o.model ? h('p.muted.small', {}, modelLabel(o)) : null,
+      o.meterRunId?h('button.btn.sm',{type:'button',onclick:()=>processDetails(o)},S.lang==='en'?'View process / why this model':'查看过程 / 为什么是这个模型'):null,
       h('details', { open: o.status === 'pending' }, h('summary', { tip: '展开或收起这份成果的完整内容' }, '展开全文'), o.kind === '草稿' && o.data?.content ? h('div.pre.draft', {}, o.data.content) : renderData(o.data)),
       edit && o.status === 'pending' ? h('div.output-actions', {},
+        h('button.btn.sm',{type:'button',onclick:()=>editOutput(p.id,o.id)},S.lang==='en'?'Edit draft':'编辑草稿'),
         h('button.btn.primary.sm', { type: 'button', tip: '确认这份成果。确认后项目才算完成，也可以交接给下游', onclick: () => setOutputStatus(p.id, o.id, 'confirmed') }, icon('check', 15), '确认成果'),
         h('button.btn.sm', { type: 'button', tip: '不采用这份成果。退回的成果不会被交接，也不会被 AI 读取', onclick: () => setOutputStatus(p.id, o.id, 'rejected') }, '退回'),
         o.role !== 'user' ? h('button.btn.sm', { type: 'button', tip: '让同一个 AI 岗位再生成一版，旧版保留', onclick: () => runAgent(p.id, o.role, '请根据上一版重新生成') }, icon('retry', 15), '重新生成') : null) : null,
@@ -154,11 +159,12 @@ function membersPane(p, edit) {
   const list = p.members || [];
   const kind = h('select.select', { 'aria-label': '成员类型', tip: '要添加真人成员还是 AI 岗位' }, h('option', { value: 'human' }, '真人'), h('option', { value: 'ai' }, 'AI 岗位'));
   const role = h('select.select', { 'aria-label': '岗位', tip: '这个成员负责的岗位，会用对应的图标显示' });
+  const person=h('select.select',{'aria-label':S.lang==='en'?'Team account':'团队账号',onchange:()=>{const member=S.members.find(m=>m.user_id===person.value);if(member)name.value=member.display_name||member.email||member.user_id;}},h('option',{value:''},S.lang==='en'?'Unlinked display name':'仅姓名展示'),S.members.map(m=>h('option',{value:m.user_id},m.display_name||m.email||m.user_id)));
   const name = h('input.input', { placeholder: '姓名，例如 林夏', 'aria-label': '姓名', tip: '真人成员的姓名' });
   const fillRoles = () => {
     const defs = kind.value === 'ai' ? Object.values(AI_ROLES).filter((r) => r.id !== 'orchestrator') : Object.values(HUMAN_ROLES);
     clear(role, defs.map((r) => h('option', { value: r.id }, r.name)));
-    name.hidden = kind.value === 'ai';
+    name.hidden = kind.value === 'ai';person.hidden=kind.value==='ai';
   };
   kind.addEventListener('change', fillRoles);
   fillRoles();
@@ -169,14 +175,14 @@ function membersPane(p, edit) {
         m.kind==='ai'?h('div.member-model',{},h('span.mono',{'data-user-content':'1'},effectiveRoute(m.role,p)?.model||mt('Automatic','自动')),verificationPill(effectiveRoute(m.role,p)),edit?h('button.btn.sm',{type:'button',onclick:e=>openModelLibrary(e.currentTarget,{projectId:p.id,role:m.role})},mt('Change model','更换模型')):null):null,
         edit ? h('button.icon-btn', { type: 'button', 'aria-label': `移除 ${m.name}`, tip: '从项目成员里移除（不影响团队权限）', onclick: () => commit(() => { const x = item(p.id); x.members = x.members.filter((y) => y.id !== m.id); if(m.kind==='ai'&&!x.members.some(y=>y.kind==='ai'&&y.role===m.role)&&x.modelRoutes)delete x.modelRoutes[m.role]; }) }, icon('close', 15)) : null);
     })),
-    edit ? h('div.inline-form', {}, kind, role, name, h('button.btn.sm', {
+    edit ? h('div.inline-form', {}, kind, role, person,name, h('button.btn.sm', {
       type: 'button', tip: '把这个成员加到项目里',
       onclick: () => {
         const ai = kind.value === 'ai';
         const def = ai ? AI_ROLES[role.value] : HUMAN_ROLES[role.value];
         const nm = ai ? def.name : name.value.trim();
         if (!nm) { toast('请填写真人成员的姓名。'); return; }
-        commit(() => { const x = item(p.id); x.members = [...(x.members || []), { id: uid('m_'), kind: ai ? 'ai' : 'human', role: role.value, name: nm }]; });
+        commit(() => { const x = item(p.id); x.members = [...(x.members || []), { id: uid('m_'), kind: ai ? 'ai' : 'human', role: role.value, name: nm,...(!ai&&person.value?{user_id:person.value}:{} ) }]; });
       },
     }, '添加成员')) : null,
     h('p.muted.small', {}, '项目成员用于分工展示；登录后的团队权限在右上角“团队”里管理。'));

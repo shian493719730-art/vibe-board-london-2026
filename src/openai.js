@@ -47,6 +47,6 @@ export async function verify(env, { route, lang } = {}) {
     { role: 'system', content: '你是 Vibe Board 的连接自检助手。只输出一个 JSON 对象。' },
     { role: 'user', content: '这是一条虚构的连接测试。虚构项目：「青柠社区」图书角预约。请返回 JSON：{"ok":true,"echo":"用不超过20个字复述项目名","role_count":7}' },
   ];
-  const r = await chat(env, messages, { json: true, task: 'prompt', route, lang, timeoutMs: 45000 });
+  const r = await chat(env, messages, { json: true, task: 'prompt', route, lang, timeoutMs: 45000,noCache:true });
   return { ...r, parsed: parseJson(r.text) };
 }

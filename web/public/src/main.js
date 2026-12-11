@@ -1,12 +1,17 @@
+import {projectPage} from './project-page.js';
+import {watchSharedActivity} from './live-activity.js';
+import {loadPersonalSettings,preferences,personalSettings,skills,notificationsVisible} from './first-steps.js';
+import {commentaryDialog,presentation,sharingDialog,dailyTheatre} from './board-experience.js';
+import {loadTeamWorkflows,watchTeamWorkflows} from './team-workflows.js';
 import {READING_VIEWS,readingView,startBoardTour,copyViewLink} from './board-reading.js';
 import {installCustomRoles} from '../../shared/custom-roles.js';
-import {conversationView,refreshConversation,W,button,pill} from './conversation.js';
+import {conversationView,refreshConversation,leaveConversationBoard,W,button,pill} from './conversation.js';
 import {projectsPage,inboxPage,knowledgePage,managementPage,onboardingPage,globalSearch} from './workspace-pages.js';
 import {openActivity} from './activity.js';
 import {openComputer} from './computer.js';
 import {installVisuals} from './visuals.js';
 import {openLegacyImport} from './legacy-import.js';
-import { h, icon, clear, modal, toast, fmtTime, confirmDialog, uid, initTooltips, keepFields } from './ui.js';
+import { h, icon, clear, modal, toast, fmtTime, confirmDialog, uid, initTooltips, keepFields,menu } from './ui.js';
 import { mergeDocs, diffDocs } from '../../shared/logic.js';
 import {
   S, on, emit, commit, resetDoc, ls, localRepo, persistNow, undo, redo, removeSelected, canEdit, isOwner,
@@ -71,7 +76,7 @@ function layout() {
   $.shell.append($.sidebar, $.body);
   document.body.append($.shell);
   mountBoard($.boardView, {
-    openRoom: (id, tab) => openRoom(id, tab),
+    openRoom: (id, tab) => {S.projectTab=tab||'overview';go('project',id);},
     openHub: () => go('chat'),
     openHandoff,
     openFile: (it) => openAttachment(it),
@@ -82,6 +87,7 @@ function layout() {
     openRoundtable: (pid) => openRoundtable(pid),
   });
   installVisuals();
+  S.navigate=go;
   S.renderAlt = renderAlt;
   S.openRoundtable = (pid) => openRoundtable(pid);
 }
@@ -98,7 +104,7 @@ function renderViewSwitch() {
   clear($.viewSwitch,ALT_VIEWS.map(v=>h(`button.vs-btn${cur===v.id?'.on':''}`,{type:'button',role:'tab','aria-selected':cur===v.id?'true':'false',tip:v.tip,onclick:()=>setBoardView(v.id)},({subway:W('Subway','线路图'),story:W('Story','故事板'),people:W('People','人员泳道')}[v.id]||v.name))),
     button([icon('book',14),W('Reading','阅读')],()=>{S.reading=!S.reading;setTool('select');renderBoard();renderViewSwitch();},S.reading?'selected':'ghost'),
     button([icon('link',14),W('Path','路径')],()=>{S.pathFocus=!S.pathFocus;renderBoard();renderViewSwitch();},S.pathFocus?'selected':'ghost'),
-    button(W('Tour','导览'),()=>startBoardTour(focusItem),'ghost'),button(icon('link',14),copyViewLink,'icon',{'aria-label':W('Copy this view link','复制当前视角链接')}));
+    button(W('Mine','与我有关'),()=>{S.onlyMine=!S.onlyMine;renderAlt();renderViewSwitch();},S.onlyMine?'selected':'ghost'),button(W('Tour','导览'),()=>startBoardTour(focusItem),'ghost'),button(W('Explain','讲解'),commentaryDialog,'ghost'),button(W('Present','演示'),()=>presentation(focusItem),'ghost'),button(W('Replay','回放'),()=>dailyTheatre(focusItem),'ghost'),button(W('Share view','分享视角'),sharingDialog,'ghost'),button(icon('link',14),copyViewLink,'icon',{'aria-label':W('Copy this view link','复制当前视角链接')}));
 }
 
 function renderAlt() {
@@ -128,6 +134,7 @@ function go(view, ...args) {
   if (view !== 'board') $.page.scrollTop = 0;
   $.page.classList.toggle('vb2-chat-page', view === 'chat');
   if (view === 'chat') clear($.page, conversationView(workspaceCallbacks()));
+  else if (view === 'project'){S.projectId=args[0]||S.projectId;clear($.page,projectPage(workspaceCallbacks(),S.projectId));}
   else if (view === 'projects') clear($.page, projectsPage(workspaceCallbacks()));
   else if (view === 'inbox') clear($.page, inboxPage(workspaceCallbacks()));
   else if (view === 'knowledge') clear($.page, knowledgePage(workspaceCallbacks()));
@@ -145,29 +152,31 @@ function go(view, ...args) {
 setGo(go);
 
 function workspaceCallbacks() {
-  return {go,focus:id=>{go('board');setTimeout(()=>focusItem(id),40);},search:()=>globalSearch(workspaceCallbacks()),computer:()=>openComputer(async id=>{S.boards=await S.repo.listBoards();await switchBoard(id);}),
+  return {go,openBoard:async id=>{S.boards=await S.repo.listBoards();await switchBoard(id);},focus:id=>{go('board');setTimeout(()=>focusItem(id),40);},search:()=>globalSearch(workspaceCallbacks()),computer:()=>openComputer(async id=>{S.boards=await S.repo.listBoards();await switchBoard(id);}),
     language:()=>{setLang(S.lang==='en'?'zh':'en');location.reload();},theme:toggleTheme};
 }
 function renderTop() {
   const b=S.board,cloudMode=S.repo?.kind==='cloud';
-  const pending=S.doc.items.filter(x=>x.type==='project').reduce((n,p)=>n+(p.outputs||[]).filter(o=>o.status==='pending').length,0);
-  const nav=[['chat',W('Chat','对话'),'chat'],['inbox',W('Inbox','收件箱'),'import'],['projects',W('Projects','项目'),'project'],['knowledge',W('Knowledge','知识'),'book'],['management',W('Management','管理'),'hub']];
-  const selected=['board'].includes(S.view)?'projects':['models','auth'].includes(S.view)?'management':['library','prompt'].includes(S.view)?'knowledge':S.view;
+  const unread=notificationsVisible()?(S.notifications||[]).filter(n=>!n.read_at&&preferences().notificationTypes?.[n.kind]!==false).length:0;
+  const pending=unread+S.doc.items.filter(x=>x.type==='project').reduce((n,p)=>n+(p.outputs||[]).filter(o=>o.status==='pending').length,0);
+  const nav=[['chat',W('Chat','对话'),'chat'],['inbox',W('Inbox','收件箱'),'import'],...(preferences().beginner?[['onboarding',W('Growth path','成长路径'),'spark']]:[]),['projects',W('Projects','项目'),'project'],['knowledge',W('Knowledge','知识'),'book'],['management',W('Management','管理'),'hub']];
+  const selected=['board','project'].includes(S.view)?'projects':['models','auth'].includes(S.view)?'management':['library','prompt'].includes(S.view)?'knowledge':S.view;
+  $.sidebar.classList.toggle('collapsed',!!ls.get('vibe:nav-collapsed:'+ (S.user?.id||'local')));
   clear($.sidebar,
-    h('div.vb2-brand',{},h('span.vb2-mark',{},icon('brand',18)),h('strong',{},'Vibe Board')),
+    h('div.vb2-brand',{},h('span.vb2-mark',{},icon('brand',18)),h('strong',{},'Vibe Board'),button('‹',()=>{const key='vibe:nav-collapsed:'+(S.user?.id||'local');ls.set(key,!ls.get(key));renderTop();},'icon',{'aria-label':W('Collapse or expand navigation','收起或展开导航')})),
     button([h('span.vb2-board-name',{'data-user-content':true},b?.name||W('Choose a board','选择画板')),h('span.vb2-muted',{},'⌄')],boardMenu,'boardswitch'),
-    ...nav.map(([id,name,ic])=>button([icon(ic,18),h('span',{},name),id==='inbox'&&pending?pill(pending,'blue'):null],()=>go(id),selected===id?'nav selected':'nav')),
-    h('div.vb2-sidebar-foot',{},h('div.vb2-divider'),button([icon('spark',18),W('Getting started','新人上手')],()=>go('onboarding'),'nav'),button([icon('help',18),W('Help & shortcuts','帮助与快捷键')],()=>openPalette(commands),'nav'),h('div.vb2-account',{},h('span.vb2-avatar',{},S.user?.email?.[0]?.toUpperCase()||'V'),h('div',{},h('strong',{},S.user?.email?.split('@')[0]||W('Personal workspace','个人工作空间')),h('small.vb2-muted',{},cloudMode?'Supabase · '+roleName(b?.role||'reviewer'):W('Saved on this device','本机保存'))))));
+    ...nav.filter(([id])=>(id!=='management'||S.board?.role==='owner')&&(!preferences().beginner||['chat','inbox','onboarding'].includes(id)||(id==='projects'&&skills().contribute)||(id==='knowledge'&&skills().source))).map(([id,name,ic])=>button([icon(ic,18),h('span',{},name),id==='inbox'&&pending?pill(pending,'blue'):null],()=>go(id),selected===id?'nav selected':'nav',{'data-nav':id})),
+    h('div.vb2-sidebar-foot',{},h('div.vb2-divider'),preferences().beginner?null:button([icon('spark',18),W('Getting started','新人上手')],()=>go('onboarding'),'nav'),button([icon('help',18),W('Help & shortcuts','帮助与快捷键')],()=>openPalette(commands),'nav'),h('div.vb2-account',{},h('span.vb2-avatar',{},S.user?.email?.[0]?.toUpperCase()||'V'),h('div',{},h('strong',{},S.user?.email?.split('@')[0]||W('Personal workspace','个人工作空间')),h('small.vb2-muted',{},cloudMode?'Supabase · '+roleName(b?.role||'reviewer'):W('Saved on this device','本机保存'))))));
   const title=nav.find(([id])=>id===selected)?.[1]||W('Workspace','工作空间');
-  clear($.top,h('span.vb2-breadcrumb',{},h('b',{},S.view==='board'?W('Board','画板'):title),' · ',h('span',{'data-user-content':true},b?.name||'Vibe Board')),
+  clear($.top,h('span.vb2-breadcrumb',{},h('span',{'data-user-content':true},b?.name||'Vibe Board'),' › ',h('b',{},S.view==='project'?(item(S.projectId)?.title||title)+' › '+(S.projectTab||W('Overview','概览')):S.view==='board'?W('Board','画板'):title)),
     button([icon('analyst',16),h('span',{},W('Search projects, conversations, people','搜索项目、对话、成员')),h('kbd',{},navigator.platform?.includes('Mac')?'⌘K':'Ctrl K')],()=>globalSearch(workspaceCallbacks()),'global-search'),
     S.view==='board'?button([icon('chat',16),W('Discussion','讨论')],()=>openDrawer(S.drawer==='discuss'?null:'discuss'),'ghost'):null,
     S.view==='board'?button([icon('team',16),W('Team','团队')],()=>openDrawer(S.drawer==='team'?null:'team'),'ghost'):null,
     b&&cloudMode?h('span.vb2-sync',{},'v'+b.version+(S.dirty?' · '+W('Draft','草稿'):' · '+W('Synced','已同步'))):null,
     b&&cloudMode&&canEdit()?button(W('Publish','发布'),openPublish,'primary',{disabled:!S.dirty}):null,
     button(W('中文','EN'),workspaceCallbacks().language,'icon',{'aria-label':W('Switch to Chinese','切换为英文')}),
-    button(icon('import',18),()=>go('inbox'),'icon',{'aria-label':W('Inbox notifications','收件箱通知')}),
-    S.user?button(h('span.vb2-avatar',{},S.user.email?.[0]?.toUpperCase()),()=>go('auth'),'avatar-button',{'aria-label':W('Account & access','账号与授权')}):button(W('Sign in','登录'),()=>openLogin(),'small'));
+    button([icon('bell',18),unread?pill(unread,'blue'):null],async()=>{const {notificationCenter}=await import('./team-tools.js');notificationCenter(workspaceCallbacks());},'icon',{'aria-label':W('Inbox notifications','收件箱通知')}),
+    S.user?button(h('span.vb2-avatar',{},S.user.email?.[0]?.toUpperCase()),e=>menu(e.currentTarget,[{label:W('Personal settings','个人设置'),onClick:()=>personalSettings(workspaceCallbacks())},{label:W('Access & sign out','授权与退出'),onClick:()=>go('auth')},{label:W('Getting started','新人上手'),onClick:()=>go('onboarding')},{label:W('Help & shortcuts','帮助与快捷键'),onClick:()=>globalSearch(workspaceCallbacks())}]),'avatar-button',{'aria-label':W('Account & access','账号与授权')}):button(W('Sign in','登录'),()=>openLogin(),'small'));
 }
 
 // ---------- 在线成员 ----------
@@ -269,6 +278,7 @@ async function deleteBoard() {
 // ---------- 打开画板 ----------
 let unsub = () => {};
 async function switchBoard(id) {
+  leaveConversationBoard();
   closeHistory();
   if (S.board && S.repo.kind === 'cloud') persistNow();
   unsub();
@@ -286,7 +296,8 @@ async function switchBoard(id) {
     S.sel.clear(); S.selLink = null;
     const [disc, hand] = await Promise.all([S.repo.listDiscussions(id), S.repo.listHandoffs(id)]);
     S.discussions = disc; S.handoffs = hand;
-    unsub = S.repo.subscribe(id, realtime);
+    const oldUnsub=S.repo.subscribe(id,realtime);
+    await loadPersonalSettings();await loadTeamWorkflows();const teamUnsub=watchTeamWorkflows(),activityUnsub=watchSharedActivity();unsub=()=>{oldUnsub();teamUnsub();activityUnsub();};
     if (S.repo.kind === 'cloud') joinPresence(cloud.client(), id, S.user);
   } catch (e) {
     toast(e.message, 'error', 6000);
@@ -295,10 +306,11 @@ async function switchBoard(id) {
   renderBanner();
   applySettings();
   S.needsBoardFit=true;
-  if (!S.demo) api.models().then((d) => { S.assignment = d.assignment; S.modelProviders=d.providers;emit('models');if(S.view==='board')requestAnimationFrame(fit); }).catch(() => {});
+  if (!S.demo) api.models().then((d) => { S.assignment = d.assignment; S.modelProviders=d.providers;S.reliability=d.reliability;emit('models');if(S.view==='board')requestAnimationFrame(fit); }).catch(() => {});
   const query=new URLSearchParams(location.search);
-  if(query.get('board')===id&&ALT_VIEWS.some(v=>v.id===query.get('view'))){S.boardView=query.get('view');go('board');if(query.get('project'))setTimeout(()=>focusItem(query.get('project')),50);}
-  else go(ls.get('vibe:home', 'chat'));
+  S.displayMode=['embed','wall','mobile'].includes(query.get('display'))?query.get('display'):null;document.body.dataset.display=S.displayMode||'';
+  if(query.get('board')===id&&[...ALT_VIEWS,...READING_VIEWS].some(v=>v.id===query.get('view'))){S.boardView=S.displayMode?'story':query.get('view');go('board');if(query.get('project'))setTimeout(()=>focusItem(query.get('project')),50);}
+  else go(preferences().home||'chat');
   if(S.view==='board')requestAnimationFrame(() => requestAnimationFrame(fit));
 }
 
@@ -319,7 +331,9 @@ function restoreDraft(b) {
 }
 
 async function openInitialBoard() {
+  const linked=new URLSearchParams(location.search).get('board');
   S.boards = await S.repo.listBoards();
+  if(linked&&/^[a-f0-9-]{36}$/i.test(linked)&&(!S.user||!S.boards.some(b=>b.id===linked))){S.board=null;resetDoc(EMPTY_DOC());$.page.hidden=false;$.boardView.hidden=true;clear($.page,h('div.vb2-page',{},h('h1',{},S.user?W('Board access required','需要画板访问权限'):W('Sign in to view this private board','登录后查看私有画板')),h('p',{},W('The owner must invite your account. This view link does not grant access.','请所有者邀请你的账号，视角链接不会授予访问权限。')),button(S.user?W('Account & access','账号与授权'):W('Sign in','登录'),()=>S.user?go('auth'):openLogin(),'primary')));renderTop();return;}
   if (!S.boards.length) {
     if (S.repo.kind === 'local') {
       await S.repo.createBoard(t(S.demo ? '演示：图书角预约' : '我的第一张画板'), tDeep(demoDoc()));
@@ -640,10 +654,13 @@ async function start() {
   installTestHook();
   setInterval(() => { if (peers.size) renderCursors(); }, 5000);
   on((reason) => {
+    if(reason==='learning'){renderTop();}
+    if(reason==='team-workflows'){renderTop();if(S.view==='inbox')clear($.page,inboxPage(workspaceCallbacks()));}
     if(reason==='doc')installCustomRoles(S.doc.customRoles);
-    if(['doc','discussions','handoffs','models'].includes(reason)) refreshConversation();
+    if(['doc','discussions','handoffs','models','team-workflows'].includes(reason)) refreshConversation();
     if (reason === 'presence') renderTop();
     if (reason === 'agents' && S.view === 'board') renderAgents();
+    if(reason==='shared-activity'&&S.view==='board')renderBoard();
     if (reason === 'models' && S.view === 'board') renderBoard();
     if (reason === 'cursors') renderCursors();
     if (reason === 'follow') applyViewport();
@@ -699,6 +716,7 @@ async function start() {
 }
 
 async function enterSpace() {
+  S.view='loading';$.boardView.hidden=true;$.page.hidden=false;clear($.page,h('div.vb2-loading',{},W('Loading workspace…','正在读取工作空间……')));
   unsub();
   S.repo = S.user ? cloud.cloudRepo(S.user) : localRepo();
   S.board = null;

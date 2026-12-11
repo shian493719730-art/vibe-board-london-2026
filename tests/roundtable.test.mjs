@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {matchParticipants,nextSpeaker,discussionAccess,conductDiscussion} from '../web/shared/roundtable.js';
+import {matchParticipants,nextSpeaker,discussionAccess,conductDiscussion} from '../shared/roundtable.js';
 import {api} from '../web/public/src/api.js';
 import {S} from '../web/public/src/store.js';
 const project={type:'project',title:'Fictional booking app',stage:'req',ownerRole:'analyst',members:[{kind:'ai',role:'maker'}]};
