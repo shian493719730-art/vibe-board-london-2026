@@ -11,7 +11,7 @@ export function companionStatus(){return {connected:canUseCompanion(connection,S
 function connect(){
  if(companionStatus().connected)return Promise.resolve(connection);
  if(!S.user||S.repo?.kind!=='cloud'||!canEdit())return Promise.reject(Error(mt('Sign in and open a cloud board as an owner or editor first.','请先登录，并以所有者或编辑者身份打开云端画板。')));
- const userId=S.user.id,boardId=S.board.id,boardName=S.board.name;const nonce=crypto.randomUUID().replaceAll('-','');const popup=window.open(LOCAL+'/companion/#'+nonce,'vibe-companion','width=780,height=650');
+ const userId=S.user.id,boardId=S.board.id,boardName=S.board.name;const nonce=crypto.randomUUID().replaceAll('-','');const popup=window.open(LOCAL+'/companion/?session='+nonce+'#'+nonce,'vibe-companion','width=780,height=650');
  if(!popup)return Promise.reject(Error(mt('Allow this site to open its local companion window.','请允许打开本机接力窗口。')));
  return new Promise((resolve,reject)=>{
   const pending=new Map();let complete=false;
