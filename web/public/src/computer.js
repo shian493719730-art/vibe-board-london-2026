@@ -1,4 +1,5 @@
 import {h,clear,modal,toast,uid} from './ui.js';
+import {canUseCompanion} from '../../shared/companion-session.js';
 import {S,canEdit,newProject,newNote,ls} from './store.js';
 import {client} from './cloud.js';
 import {api} from './api.js';
@@ -6,11 +7,11 @@ import {mt} from './model-team.js';
 import {startActivity,logActivity,finishActivity,openActivity} from './activity.js';
 const LOCAL='http://127.0.0.1:49382';
 let connection=null;
-export function companionStatus(){return {connected:!!(connection?.paired&&!connection.popup.closed&&connection.expiresAt>Date.now()&&connection.board===S.board?.id),expiresAt:connection?.expiresAt,board:connection?.board};}
+export function companionStatus(){return {connected:canUseCompanion(connection,S.user?.id,S.board?.id),expiresAt:connection?.expiresAt,board:connection?.board};}
 function connect(){
  if(companionStatus().connected)return Promise.resolve(connection);
  if(!S.user||S.repo?.kind!=='cloud'||!canEdit())return Promise.reject(Error(mt('Sign in and open a cloud board as an owner or editor first.','请先登录，并以所有者或编辑者身份打开云端画板。')));
- const nonce=crypto.randomUUID().replaceAll('-','');const popup=window.open(LOCAL+'/companion/#'+nonce,'vibe-companion','width=780,height=650');
+ const userId=S.user.id,boardId=S.board.id,boardName=S.board.name;const nonce=crypto.randomUUID().replaceAll('-','');const popup=window.open(LOCAL+'/companion/#'+nonce,'vibe-companion','width=780,height=650');
  if(!popup)return Promise.reject(Error(mt('Allow this site to open its local companion window.','请允许打开本机接力窗口。')));
  return new Promise((resolve,reject)=>{
   const pending=new Map();let complete=false;
@@ -18,13 +19,13 @@ function connect(){
   const listener=async e=>{
    if(e.origin!==LOCAL||e.source!==popup||!e.data?.vibeCompanion||e.data.nonce!==nonce)return;
    const d=e.data;
-   if(d.type==='ready'){const session=(await client().auth.getSession()).data.session;if(!session)return;popup.postMessage({vibeCompanion:true,nonce,type:'hello',access:session.access_token,email:S.user.email,board:S.board.id,boardName:S.board.name},LOCAL);}
-   if(d.type==='paired'){complete=true;clearTimeout(timer);connection={popup,paired:true,board:S.board.id,expiresAt:d.expiresAt,request(command,input){
-    if(!connection.paired||popup.closed||Date.now()>connection.expiresAt||S.board?.id!==connection.board)return Promise.reject(Error('Reconnect the local companion for this board'));
+   if(d.type==='ready'){const session=(await client().auth.getSession()).data.session;if(!session||session.user.id!==userId||S.board?.id!==boardId)return;popup.postMessage({vibeCompanion:true,nonce,type:'hello',access:session.access_token,email:S.user.email,board:boardId,boardName},LOCAL);}
+   if(d.type==='paired'){complete=true;clearTimeout(timer);const active={popup,paired:true,user:userId,board:boardId,expiresAt:d.expiresAt,request(command,input){
+    if(!canUseCompanion(active,S.user?.id,S.board?.id))return Promise.reject(Error('Reconnect the local companion for this board'));
     return new Promise((resolve,reject)=>{const id=uid('cmd_'),timeout=setTimeout(()=>{pending.delete(id);reject(Error('Computer action timed out'));},70000);pending.set(id,{resolve,reject,timeout});popup.postMessage({vibeCompanion:true,nonce,type:'command',id,command,input},LOCAL);});
-   }};resolve(connection);}
+   }};connection=active;resolve(active);}
    if(d.type==='result'){const p=pending.get(d.id);if(p){clearTimeout(p.timeout);pending.delete(d.id);d.error?p.reject(Error(d.error)):p.resolve(d.result);}}
-   if(d.type==='revoked'){if(connection)connection.paired=false;for(const p of pending.values()){clearTimeout(p.timeout);p.reject(Error('Local authorization revoked'));}pending.clear();}
+   if(d.type==='revoked'){if(connection?.popup===popup)connection.paired=false;for(const p of pending.values()){clearTimeout(p.timeout);p.reject(Error('Local authorization revoked'));}pending.clear();}
   };window.addEventListener('message',listener);
  });
 }
