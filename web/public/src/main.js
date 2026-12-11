@@ -295,7 +295,7 @@ async function switchBoard(id) {
   renderBanner();
   applySettings();
   S.needsBoardFit=true;
-  if (!S.demo) api.models().then((d) => { S.assignment = d.assignment; S.modelProviders=d.providers; if(S.view==='board'){renderBoard();requestAnimationFrame(fit);} }).catch(() => {});
+  if (!S.demo) api.models().then((d) => { S.assignment = d.assignment; S.modelProviders=d.providers;emit('models');if(S.view==='board')requestAnimationFrame(fit); }).catch(() => {});
   const query=new URLSearchParams(location.search);
   if(query.get('board')===id&&ALT_VIEWS.some(v=>v.id===query.get('view'))){S.boardView=query.get('view');go('board');if(query.get('project'))setTimeout(()=>focusItem(query.get('project')),50);}
   else go(ls.get('vibe:home', 'chat'));
