@@ -1,3 +1,4 @@
+import {projectDrop} from './linked-conversations.js';
 import {relatedProject,waitingAge} from '../../shared/board-insights.js';
 import {renderGlossaryText} from './team-tools.js';
 import {modelBadge} from './model-badges.js';
@@ -148,7 +149,7 @@ function renderItem(it) {
     const hover=h('div.vb2-card-hover',{},h('strong',{},S.lang==='en'?'Latest confirmed work':'最近确认成果'),h('p',{'data-user-content':true},latest?JSON.stringify(latest.data).slice(0,380):(S.lang==='en'?'No confirmed output yet.':'尚无确认成果。')),h('small',{},(S.lang==='en'?'Owner: ':'负责人：')+(it.members||[]).filter(m=>m.kind!=='ai').map(m=>m.name).join(', ')));
     const scoped = S.hubScope.includes(it.id);
     const passed = it.stage === 'accept' && (it.outputs || []).some((o) => o.status === 'confirmed' && o.role === 'reviewer' && /^通过/.test(o.data?.conclusion || ''));
-    return wireModelDrop(h(`div.item.project.stage-${it.stage}.ps-${st}${sel ? '.sel' : ''}${scoped ? '.scoped' : ''}${diffClass(it)}${dimClass(it)}`, { ...base, tabindex: 0, 'aria-label': `项目 ${it.title}，${STATUS[st].name}` },
+    return wireModelDrop(h(`div.item.project.stage-${it.stage}.ps-${st}${sel ? '.sel' : ''}${scoped ? '.scoped' : ''}${diffClass(it)}${dimClass(it)}`, { ...base, ...projectDrop(it.id), tabindex: 0, 'aria-label': `项目 ${it.title}，${STATUS[st].name}` },
       scoped ? h('span.scope-tag', { tip: '这张卡在统筹 AI 的关注范围内。在统筹聊天框里可以清除范围' }, '统筹范围') : null,
       cardTools(it, st),
       stickerRow(it),

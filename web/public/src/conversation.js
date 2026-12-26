@@ -13,7 +13,8 @@ import {h,icon,clear,modal,toast,fmtTime,keepFields} from './ui.js';
 import {S,commit,item,projects,canEdit,newProject,newNote,emit,ls} from './store.js';
 import {AI_ROLES,STAGE_BY_ID,STATUS} from '../../shared/roles.js';
 import {indexBoard,retrieveSources,validateProposal} from '../../shared/coordinator.js';
-import {makeThread,saveThread,loadThreads,watchThreads,deleteThread} from './threads.js';
+import {linkButton, dragConversation, projectDrop, handoffButton, draftKey, closeConversationActions} from './linked-conversations.js';
+import {threadScope,ownsThread,makeThread,saveThread,loadThreads,watchThreads,deleteThread} from './threads.js';
 import {api} from './api.js';
 import {runAgent,renderData} from './work.js';
 import {openRoom} from './room.js';
@@ -31,36 +32,94 @@ export const pill=(text,style='idle')=>h('span.vb2-pill.'+style,{},text);
 const text=(tag,value,attrs={})=>h(tag,{'data-user-content':true,...attrs},value||'');
 const now=()=>new Date().toISOString();
 const state={key:null,threads:[],thread:null,loading:false,error:null,request:null,busy:false,step:'',sources:[],draft:'',tab:'board',unwatch:()=>{},host:null,callbacks:null,search:'',shared:false,route:'auto'};
-const contextKey=()=>`${S.repo?.kind}:${S.board?.id}:${S.user?.id||'local'}`;
+const contextKey=threadScope;
+export const conversationBusy=()=>state.busy||state.loading;
 const allSources=()=>indexBoard({doc:S.doc,discussions:S.discussions,handoffs:S.handoffs,questions:S.questions});
 const activeContext=()=>({viewer:{memberRole:S.board?.role,persona:preferences().beginner?'newcomer':'teammate',responsibility:S.members.find(m=>m.user_id===S.user?.id)?.assignment,mentorId:S.members.find(m=>m.user_id===S.user?.id)?.mentor_id},projectIds:projects().map(p=>p.id),linkIds:S.doc.links.map(l=>l.id),roleIds:Object.keys(AI_ROLES),customRoles:S.doc.customRoles||[],members:(S.members||[]).map(m=>({id:m.user_id,name:m.display_name||m.email,role:m.role})),mentions:state.mentions||[]});
-const ownThread=()=>!state.thread?.created_by||state.thread.created_by===S.user?.id;
+const ownThread=()=>ownsThread(state.thread);
 const msg=(role,content)=>({id:crypto.randomUUID(),role,at:now(),...content});
 const attachmentKey=()=>`vibe:chatfiles:${state.key}:${state.thread?.id}`;
 const attached=()=>ls.get(attachmentKey(),[]);
-function addThread(){const t=makeThread(W('New conversation','新对话'));state.threads.unshift(t);state.thread=t;state.mentions=[];state.draft='';ls.set('vibe:active:'+state.key,t.id);return t;}
+function addThread(){
+  const t=makeThread(W('New conversation','新对话'));
+  state.threads.unshift(t);select(t);
+  return t;
+}
+function saveDraft(value){
+  if(!ownThread())return;
+  const t=state.thread;
+  if(!t.messages.length&&S.repo.kind==='local'&&!state.draft&&value)
+    saveThread(t).catch(e=>toast(e.message,'error'));
+  state.draft=value;
+  if(!ls.set(draftKey(t),value))toast(W('Could not save this draft. Copy it before leaving.','草稿未保存，离开前请复制。'),'error');
+}
 async function persist(){const t=state.thread;if(!t||!ownThread())return;await saveThread(t);if(state.thread===t)draw();}
 function safeDraw(){if(state.host?.isConnected)draw();}
+
+function select(t){
+  state.thread=t;state.mentions=[];state.sources=[];state.historyOpen=false;
+  state.draft=ownsThread(t)?ls.get(draftKey(t),''):'';
+  ls.set('vibe:active:'+state.key,t.id);
+}
+
+let refreshId=0;
+async function reloadThreads(){
+  const key=state.key,id=++refreshId;
+  const r=await loadThreads().catch(e=>({threads:[],error:e.message}));
+  if(id!==refreshId||key!==state.key||key!==contextKey()||state.busy)return;
+  const selected=state.thread?.id||ls.get('vibe:active:'+key);
+  state.threads=r.threads;state.error=r.error;state.loading=false;
+  const next=r.threads.find(t=>t.id===selected);
+  if(next&&state.thread?.id===selected)state.thread=next;
+  else if(r.threads.length)select(next||r.threads[0]);
+  else addThread();
+  safeDraw();
+  if(state.queued){
+    const q=state.queued,opts=state.queuedOptions;
+    state.queued=null;state.queuedOptions=null;
+    if(!r.error&&(!selected||next))send(q,opts||{});
+  }
+}
 
 export function conversationView(callbacks){
   state.callbacks=callbacks;state.host=h('div.vb2-conversation');
   if(state.key!==contextKey()){
-    state.request?.abort();state.request=null;state.busy=false;state.step='';state.unwatch();state.key=contextKey();state.awaySince=ls.get('vibe:lastseen:'+state.key);ls.set('vibe:lastseen:'+state.key,new Date().toISOString());state.thread=null;state.threads=[];state.draft='';state.loading=true;const key=state.key;
-    loadThreads().then(r=>{if(key!==state.key)return;state.threads=r.threads;state.error=r.error;state.thread=state.threads.find(t=>t.id===ls.get('vibe:active:'+key))||state.threads[0]||addThread();state.loading=false;safeDraw();if(state.queued){const q=state.queued;state.queued=null;send(q,state.queuedOptions||{});state.queuedOptions=null;}}).catch(e=>{state.loading=false;state.error=e.message;addThread();safeDraw();});
-    state.unwatch=watchThreads(()=>{if(state.busy)return;loadThreads().then(r=>{if(key!==state.key)return;const selected=state.thread?.id;state.threads=r.threads;state.thread=state.threads.find(t=>t.id===selected)||state.thread;safeDraw();});});
+    leaveConversationBoard();
+    state.key=contextKey();state.awaySince=ls.get('vibe:lastseen:'+state.key);
+    ls.set('vibe:lastseen:'+state.key,now());state.loading=true;
+    reloadThreads();
+    state.unwatch=watchThreads(()=>{if(!state.busy)reloadThreads();});
+  }else if(!conversationBusy()){
+    const id=ls.get('vibe:active:'+state.key);
+    const next=state.threads.find(t=>t.id===id);
+    if(next&&next!==state.thread)select(next);
   }
-  if(!state.loading){const selected=ls.get('vibe:active:'+state.key);state.thread=state.threads.find(t=>t.id===selected)||state.thread;}
   draw();return state.host;
 }
 export function refreshConversation(){if(S.view==='chat'&&state.key===contextKey())safeDraw();}
-function chooseThread(t){if(state.busy){toast(W('Stop the current response first.','请先停止当前回答。'));return;}state.thread=t;state.mentions=[];state.historyOpen=false;state.draft=ls.get('vibe:chatdraft:'+state.key+':'+t.id,'');ls.set('vibe:active:'+state.key,t.id);draw();}
+function chooseThread(t){
+  if(conversationBusy()||state.key!==contextKey()||!state.threads.includes(t)){
+    toast(W('Wait for the current response or refresh.','请等待当前回答结束或刷新。'));return;
+  }
+  select(t);draw();
+}
+export function resumeThread(t){
+  if(t.scope!==contextKey()||conversationBusy())return;
+  if(state.key!==t.scope){
+    ls.set('vibe:active:'+t.scope,t.id);S.navigate('chat');return;
+  }
+  state.threads=[t,...state.threads.filter(x=>x.id!==t.id)];
+  select(t);state.search='';state.shared=false;state.sideOpen=false;
+  if(S.view==='chat')draw();else S.navigate('chat');
+  requestAnimationFrame(()=>state.host?.querySelector('.vb2-composer-input')?.focus());
+}
 
 function historyColumn(){
   const filter=h('input.vb2-input',{type:'search',placeholder:W('Search conversations','搜索对话'),value:state.search,'aria-label':W('Search conversations','搜索对话'),oninput:e=>{state.search=e.target.value;renderHistoryList();}});
   const list=h('div.vb2-thread-list');
-  function renderHistoryList(){const matches=state.threads.filter(t=>(state.shared?t.visibility==='team':true)&&JSON.stringify([t.title,t.messages.map(m=>m.text)]).toLowerCase().includes(state.search.toLowerCase()));clear(list,...['pinned','recent'].flatMap(group=>{const ts=matches.filter(t=>group==='pinned'?t.pinned:!t.pinned);return ts.length?[h('div.vb2-group-label',{},group==='pinned'?W('Pinned','已固定'):W('Recent conversations','最近对话')),...ts.map(t=>h('div.vb2-thread-row'+(t.id===state.thread?.id?'.on':''),{},button([icon(t.visibility==='team'?'team':'chat',16),text('span',t.title)],()=>chooseThread(t),'thread'),button(t.pinned?'★':'☆',async()=>{if(t.created_by&&t.created_by!==S.user?.id)return; t.pinned=!t.pinned;await saveThread(t);draw();},'icon',{'aria-label':W('Pin conversation','固定对话')})))]:[];}));if(!matches.length)list.append(h('p.vb2-muted',{},W('No conversations yet.','还没有对话。')));}
+  function renderHistoryList(){const matches=state.threads.filter(t=>(state.shared?t.visibility==='team':true)&&JSON.stringify([t.title,t.messages.map(m=>m.text)]).toLowerCase().includes(state.search.toLowerCase()));clear(list,...['pinned','recent'].flatMap(group=>{const ts=matches.filter(t=>group==='pinned'?t.pinned:!t.pinned);return ts.length?[h('div.vb2-group-label',{},group==='pinned'?W('Pinned','已固定'):W('Recent conversations','最近对话')),...ts.map(t=>h('div.vb2-thread-row'+(t.id===state.thread?.id?'.on':''),dragConversation(t),button([icon(t.visibility==='team'?'team':'chat',16),text('span',t.title)],()=>chooseThread(t),'thread'),linkButton(t),button(t.pinned?'★':'☆',async()=>{if(!ownsThread(t)||state.busy)return; t.pinned=!t.pinned;await saveThread(t);draw();},'icon',{'aria-label':W('Pin conversation','固定对话'),disabled:!ownsThread(t)})))]:[];}));if(!matches.length)list.append(h('p.vb2-muted',{},W('No conversations yet.','还没有对话。')));}
   renderHistoryList();
-  return h('aside.vb2-history',{},button([icon('plus',16),W('New conversation','新对话')],()=>{if(state.busy)return;addThread();draw();},'primary'),filter,list,
+  return h('aside.vb2-history',{},button([icon('plus',16),W('New conversation','新对话')],()=>{if(state.busy)return;const t=addThread();draw();if(S.repo.kind==='local')saveThread(t).catch(e=>toast(e.message,'error'));},'primary'),filter,list,
     h('div.vb2-history-foot',{},button([icon('team',16),W('Shared with the team','团队共享的对话')],()=>{state.shared=!state.shared;draw();},state.shared?'selected':'ghost'),h('span.vb2-muted',{},W('Conversations are private by default.','对话默认只有你能看到。'))));
 }
 function boardMini(){
@@ -68,7 +127,7 @@ function boardMini(){
   const columns=['req','exec','accept'].map(stage=>{
     const cards=ps.filter(p=>p.stage===stage).slice(0,3).map(p=>{
       const label=W(...({idle:['Not started','未开始'],pending:['Needs review','待确认'],done:['Complete','完成'],failed:['Failed','失败']}[p.status]||['Working','进行中']));
-      return h('button.vb2-mini-card',{type:'button',onclick:()=>openRoom(p.id)},
+      return h('button.vb2-mini-card',{type:'button',...projectDrop(p.id),onclick:()=>openRoom(p.id)},
         h('i',{style:{background:stage==='req'?'#9c7bff':stage==='exec'?'#43cbb9':'#f5bd50'}}),text('strong',p.title),h('span',{},label));
     });
     return h('div.vb2-mini-col',{},h('small',{},W(...({req:['Brief','需求'],exec:['Build','执行'],accept:['Review','验收']}[stage]))),cards);
@@ -185,13 +244,13 @@ async function attachFile(file){
 }
 function composer(){
   const scope=state.key,threadId=state.thread?.id;
-  const input=h('textarea.vb2-composer-input',{rows:2,maxlength:8000,placeholder:W('Ask about your work, or tell me what you want to move forward…','问问项目进展，或告诉我你想推进什么……'),'aria-label':W('Message the coordinator','向统筹 AI 发消息'),value:state.draft,'data-keep':'coordinator-composer:'+state.thread?.id,disabled:!ownThread(),oninput:e=>{state.draft=e.target.value;ls.set('vibe:chatdraft:'+state.key+':'+state.thread?.id,state.draft);hint.hidden=!/(?:^|\s)[@/][^\s]*$/.test(e.target.value);},onkeydown:e=>{if(e.key==='Escape'&&state.busy){state.request?.abort();return;}if(e.key==='ArrowUp'&&!input.value&&!state.busy){const last=[...state.thread.messages].reverse().find(m=>m.role==='user');if(last){state.draft=last.text;input.value=last.text;}return;}if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!state.busy)send(input.value);}}});
-  const hint=h('div.vb2-command-hints',{hidden:true},...[...COMMANDS.map(c=>'/'+c[S.lang==='zh'?1:0]),...Object.keys(AI_ROLES).map(id=>'@'+id)].map(c=>button(c,()=>{state.draft+=c+' ';input.value=state.draft;hint.hidden=true;input.focus();},'ghost')), ...[...projects().map(p=>({type:'project',id:p.id,label:p.title})),...(S.members||[]).map(m=>({type:'person',id:m.user_id,label:m.display_name||m.email||m.user_id}))].map(ref=>button('@'+ref.label,()=>{state.mentions||=[];if(!state.mentions.some(m=>m.id===ref.id))state.mentions.push(ref);state.draft=state.draft.replace(/@$/,'')+'@'+ref.label+' ';input.value=state.draft;hint.hidden=true;input.focus();},'ghost')));
+  const input=h('textarea.vb2-composer-input',{rows:2,maxlength:8000,placeholder:W('Ask about your work, or tell me what you want to move forward…','问问项目进展，或告诉我你想推进什么……'),'aria-label':W('Message the coordinator','向统筹 AI 发消息'),value:state.draft,'data-keep':'coordinator-composer:'+state.thread?.id,disabled:!ownThread(),oninput:e=>{if(scope!==contextKey()||threadId!==state.thread?.id||!ownThread())return;saveDraft(e.target.value);hint.hidden=!/(?:^|\s)[@/][^\s]*$/.test(e.target.value);},onkeydown:e=>{if(e.isComposing||e.keyCode===229)return;if(e.key==='Escape'&&state.busy){state.request?.abort();return;}if(e.key==='ArrowUp'&&!input.value&&!state.busy){const last=[...state.thread.messages].reverse().find(m=>m.role==='user');if(last){saveDraft(last.text);input.value=last.text;}return;}if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!state.busy)send(input.value);}}});
+  const hint=h('div.vb2-command-hints',{hidden:true},...[...COMMANDS.map(c=>'/'+c[S.lang==='zh'?1:0]),...Object.keys(AI_ROLES).map(id=>'@'+id)].map(c=>button(c,()=>{saveDraft(state.draft+c+' ');input.value=state.draft;hint.hidden=true;input.focus();},'ghost')), ...[...projects().map(p=>({type:'project',id:p.id,label:p.title})),...(S.members||[]).map(m=>({type:'person',id:m.user_id,label:m.display_name||m.email||m.user_id}))].map(ref=>button('@'+ref.label,()=>{state.mentions||=[];if(!state.mentions.some(m=>m.id===ref.id))state.mentions.push(ref);saveDraft(state.draft.replace(/@$/,'')+'@'+ref.label+' ');input.value=state.draft;hint.hidden=true;input.focus();},'ghost')));
   const attachments=h('input',{type:'file',hidden:true,accept:'.docx,.txt,.md,.csv,.srt,.vtt',onchange:e=>attachFile(e.target.files?.[0])});
   input.addEventListener('dragover',e=>{if(e.dataTransfer?.types?.includes('Files')||e.dataTransfer?.types?.includes('application/x-vibe-project'))e.preventDefault();});
-  input.addEventListener('drop',e=>{e.preventDefault();const id=e.dataTransfer.getData('application/x-vibe-project'),project=item(id);if(project?.type==='project'){state.mentions||=[];state.mentions.push({type:'project',id,label:project.title});state.draft+='@'+project.title+' ';draw();}else attachFile(e.dataTransfer.files?.[0]);});
+  input.addEventListener('drop',e=>{e.preventDefault();const id=e.dataTransfer.getData('application/x-vibe-project'),project=item(id);if(project?.type==='project'){state.mentions||=[];state.mentions.push({type:'project',id,label:project.title});saveDraft(state.draft+'@'+project.title+' ');draw();}else attachFile(e.dataTransfer.files?.[0]);});
 
-  return h('div.vb2-composer-wrap',{},hint,h('div.vb2-row',{},...attached().map((f,i)=>button(f.name+' ×',()=>{const a=attached();a.splice(i,1);ls.set(attachmentKey(),a);draw();},'chip'))),h('div.vb2-composer',{},input,attachments,h('div.vb2-row',{},button(icon('attach',17),()=>attachments.click(),'icon',{'aria-label':W('Attach text','附加文本')}),voiceControl(value=>{if(scope!==state.key||threadId!==state.thread?.id)return;state.draft+=(state.draft?'\n':'')+value;ls.set('vibe:chatdraft:'+state.key+':'+state.thread.id,state.draft);draw();toast(W('Dictation added. Review before sending.','语音文字已加入草稿，请检查后发送。'));}),button('@',()=>{state.draft+='@';input.value=state.draft;hint.hidden=false;input.focus();},'icon',{'aria-label':W('Mention a role','提及岗位')}),button('/',()=>{hint.hidden=!hint.hidden;input.focus();},'icon',{'aria-label':W('Commands','命令')}),h('span.vb2-muted.vb2-small.vb2-grow',{},W('Enter to send · Shift + Enter for a new line','回车发送 · Shift + 回车换行')),state.busy?button(W('Stop','停止'),()=>{state.request?.abort();},'stop'):button(icon('send',17),()=>send(input.value),'primary',{'aria-label':W('Send message','发送消息'),disabled:!ownThread()}))),h('p.vb2-composer-note',{},icon('key',12),(state.thread.visibility==='team'?W('Shared conversation · Changes wait for confirmation','团队对话 · 所有改动等待确认'):W('Private conversation · Changes wait for your confirmation','私有对话 · 所有改动等待你确认'))));
+  return h('div.vb2-composer-wrap',{},hint,h('div.vb2-row',{},...attached().map((f,i)=>button(f.name+' ×',()=>{const a=attached();a.splice(i,1);ls.set(attachmentKey(),a);draw();},'chip'))),h('div.vb2-composer',{},input,attachments,h('div.vb2-row',{},button(icon('attach',17),()=>attachments.click(),'icon',{'aria-label':W('Attach text','附加文本')}),voiceControl(value=>{if(scope!==state.key||threadId!==state.thread?.id)return;saveDraft(state.draft+(state.draft?'\n':'')+value);draw();toast(W('Dictation added. Review before sending.','语音文字已加入草稿，请检查后发送。'));}),button('@',()=>{saveDraft(state.draft+'@');input.value=state.draft;hint.hidden=false;input.focus();},'icon',{'aria-label':W('Mention a role','提及岗位')}),button('/',()=>{hint.hidden=!hint.hidden;input.focus();},'icon',{'aria-label':W('Commands','命令')}),h('span.vb2-muted.vb2-small.vb2-grow',{},W('Enter to send · Shift + Enter for a new line','回车发送 · Shift + 回车换行')),state.busy?button(W('Stop','停止'),()=>{state.request?.abort();},'stop'):button(icon('send',17),()=>send(input.value),'primary',{'aria-label':W('Send message','发送消息'),disabled:!ownThread()}))),h('p.vb2-composer-note',{},icon('key',12),(state.thread.visibility==='team'?W('Shared conversation · Changes wait for confirmation','团队对话 · 所有改动等待确认'):W('Private conversation · Changes wait for your confirmation','私有对话 · 所有改动等待你确认'))));
 }
 function overview(){
   const ps=projects(),pending=ps.flatMap(p=>(p.outputs||[]).filter(o=>o.status==='pending')).length,failed=ps.filter(p=>p.status==='failed').length;
@@ -213,12 +272,12 @@ function draw(){
   keepFields(state.host,()=>{
     if(state.loading){clear(state.host,h('div.vb2-loading',{},h('i.spinner'),W('Loading your conversations…','正在读取对话……')));return;}
     const t=state.thread;if(!t)return;
-    const log=h('div.vb2-messages',{'aria-live':'polite'},onboardingPack(),overview(),...t.messages.map(m=>m.role==='user'?h('article.vb2-user',{},text('div.vb2-user-bubble',m.text),button(W('Edit & ask again','修改后重问'),()=>{state.draft=m.text;draw();},'ghost',{disabled:state.busy||!ownThread()})):renderAnswer(m)),!t.messages.length?welcome():null);
+    const log=h('div.vb2-messages',{'aria-live':'polite'},onboardingPack(),overview(),...t.messages.map(m=>m.role==='user'?h('article.vb2-user',{},text('div.vb2-user-bubble',m.text),button(W('Edit & ask again','修改后重问'),()=>{saveDraft(m.text);draw();},'ghost',{disabled:state.busy||!ownThread()})):renderAnswer(m)),!t.messages.length?welcome():null);
     if(t.queued)log.append(h('div.vb2-warning',{},W('Queued on this device. Reconnecting; your message is saved.','消息已保存在本机，正在等待恢复连接。'),button(W('Cancel queued send','取消排队发送'),()=>{delete t.queued;persist();})));
     if(state.busy)log.append(h('div.vb2-answer',{},h('span.vb2-ai-avatar',{},icon('orchestrator',18)),h('div.vb2-stack',{},h('span',{},h('i.spinner'),state.step),h('small.vb2-muted',{},W('Live events are shown as they arrive. Some connections return a complete answer.','事件实时显示，部分连接会返回完整回答。')),text('div.vb2-prose.vb2-live-reply',state.liveText||''))));
     if(!state.busy&&t.messages.length){const last=[...t.messages].reverse().find(m=>m.role==='assistant');if(last)log.append(h('div.vb2-followups',{},...(last.suggestions||[]).map(q=>button(q,()=>send(q),'chip')),button([icon('retry',14),W('Regenerate','重新生成')],()=>{const u=[...t.messages].reverse().find(m=>m.role==='user');if(u)send(u.text);},'ghost')));}
-    const chat=h('section.vb2-chat',{},h('header.vb2-chat-top',{},button(icon('chat',16),()=>{state.historyOpen=!state.historyOpen;draw();},'icon vb2-history-toggle',{'aria-label':W('Conversation history','对话历史')}),text('h1',t.title),pill(W('All projects','全部项目'),'blue'),h('span.vb2-grow'),button('⋯',()=>manageThread(t),'icon',{'aria-label':W('Manage conversation','管理对话')}),button(t.visibility==='team'?W('Shared · make private','已共享 · 改为私有'):W('Share with team','分享给团队'),()=>shareThread(),'small thread-sharing',{disabled:!ownThread()||S.repo?.kind!=='cloud'}),button([icon('orchestrator',14),state.thread.modelRoute?state.thread.modelRoute.model:W('Coordinator · auto','统筹 · 自动')],chooseConversationModel,'chip'),button(icon('frame',16),()=>{state.sideOpen=!state.sideOpen;draw();},'icon vb2-workspace-toggle',{'aria-label':W('Open workspace','打开工作区')})),
-      state.error?h('div.vb2-warning',{},W('Cloud conversations are unavailable; local drafts are preserved.','云端对话暂不可用，本机草稿已保留。'),button(W('Retry sync','重试同步'),async()=>{await persist();const r=await loadThreads();state.error=r.error;draw();},'ghost')):null,
+    const chat=h('section.vb2-chat',{},h('header.vb2-chat-top',{},button(icon('chat',16),()=>{state.historyOpen=!state.historyOpen;draw();},'icon vb2-history-toggle',{'aria-label':W('Conversation history','对话历史')}),text('h1',t.title),h('span.vb2-grow'),t.messages.length?handoffButton(t,state.threads,()=>state.thread):null,button('⋯',()=>manageThread(t),'icon',{'aria-label':W('Manage conversation','管理对话')}),button(t.visibility==='team'?W('Shared · make private','已共享 · 改为私有'):W('Share with team','分享给团队'),()=>shareThread(),'small thread-sharing',{disabled:!ownThread()||S.repo?.kind!=='cloud'}),button([icon('orchestrator',14),state.thread.modelRoute?state.thread.modelRoute.model:W('Coordinator · auto','统筹 · 自动')],chooseConversationModel,'chip'),button(icon('frame',16),()=>{state.sideOpen=!state.sideOpen;draw();},'icon vb2-workspace-toggle',{'aria-label':W('Open workspace','打开工作区')})),
+      state.error?h('div.vb2-warning',{},W('Cloud conversations are unavailable; local drafts are preserved.','云端对话暂不可用，本机草稿已保留。'),button(W('Retry sync','重试同步'),reloadThreads,'ghost')):null,
       t.syncError?h('div.vb2-warning',{},W('Saved on this device. Cloud sync needs attention.','已存本机，云端同步尚未完成。'),button(W('Retry','重试'),persist,'ghost')):null,
       !ownThread()?h('div.vb2-warning',{},W('Shared conversation · read only. Start your own to continue.','团队共享对话 · 只读。开启自己的对话以继续。'),button(W('Continue privately','转为私有继续'),()=>{const original=t;const fork=addThread();fork.title=original.title;fork.messages=original.messages.map(m=>({...m,id:crypto.randomUUID(),proposals:[]}));persist();},'ghost')):null,
       log,composer());
@@ -229,15 +288,15 @@ function draw(){
 }
 async function shareThread(){
   const t=state.thread;if(!ownThread()||S.repo?.kind!=='cloud')return;
-  modal({title:t.visibility==='private'?W('Share the entire conversation?','分享整段对话？'):W('Make this conversation private?','将此对话设为私有？'),body:h('p',{},t.visibility==='private'?W('All board members will be able to read this conversation, including its imported text. Review the content before sharing.','画板成员可读取整段对话，包括导入的文本。请先确认内容适合分享。'):W('Other members will lose cloud access. Previously copied text cannot be recalled.','其他成员将失去云端访问，已复制的内容无法收回。')),actions:[{label:W('Cancel','取消')},{label:W('Confirm','确认'),primary:true,onClick:async()=>{t.visibility=t.visibility==='private'?'team':'private';await saveThread(t);draw();}}]});
+  modal({title:t.visibility==='private'?W('Share the entire conversation?','分享整段对话？'):W('Make this conversation private?','将此对话设为私有？'),body:h('p',{},t.visibility==='private'?W('All board members will be able to read this conversation, including its imported text. Review the content before sharing.','画板成员可读取整段对话，包括导入的文本。请先确认内容适合分享。'):W('Other members will lose cloud access. Previously copied text cannot be recalled.','其他成员将失去云端访问，已复制的内容无法收回。')),actions:[{label:W('Cancel','取消')},{label:W('Confirm','确认'),primary:true,onClick:async()=>{if(t!==state.thread||!ownsThread(t)||state.busy||S.previewing)return false;t.visibility=t.visibility==='private'?'team':'private';await saveThread(t);draw();}}]});
 }
 export async function send(question,options={}){
-  const q=String(question||'').trim();if(q&&state.loading){state.queued=q;state.queuedOptions=options;return;}if(!q||state.busy||!state.thread||!ownThread()||!S.board)return;
+  const q=String(question||'').trim();if(q&&state.loading){state.queued=q;state.queuedOptions=options;return;}if(!q||state.busy||!state.thread||state.key!==contextKey()||!ownThread()||!S.board)return;
   if(options.crossBoard&&state.thread.visibility==='team'){toast(W('Use a private conversation for cross-board material.','请在私有对话中使用跨画板材料。'));return;}
   if(state.thread.queued&&!options.retryUserId){toast(W('Cancel the queued message before sending another.','请先取消排队消息，再发送其他内容。'));return;}
   const command=parseCommand(q);
   if(command&&!options.commandExpanded){
-    const go=state.callbacks.go,clearDraft=()=>{state.draft='';ls.del('vibe:chatdraft:'+state.key+':'+state.thread.id);const input=state.host?.querySelector('.vb2-composer-input');if(input){input.value='';input._init='';}};
+    const go=state.callbacks.go,clearDraft=()=>{state.draft='';ls.del(draftKey(state.thread));const input=state.host?.querySelector('.vb2-composer-input');if(input){input.value='';input._init='';}};
     if(['todo','compare','tour','meeting','cost','help','roundtable'].includes(command.id)){
       clearDraft();
       if(command.id==='todo')go('inbox');
@@ -253,7 +312,7 @@ export async function send(question,options={}){
     return send(prompt[command.id]+' '+command.argument,{...options,commandExpanded:true});
   }
   const files=attached();options={...options,sources:[...(options.sources||[]),...files.flatMap(f=>f.sources)]};ls.del(attachmentKey());
-  const key=state.key,t=state.thread;state.draft='';ls.del('vibe:chatdraft:'+state.key+':'+t.id);const field=state.host?.querySelector('.vb2-composer-input');if(field){field.value='';field._init='';}state.busy=true;state.scrollNext=true;const controller=new AbortController();state.request=controller;state.streamRaw='';state.liveText='';
+  const key=state.key,t=state.thread;state.draft='';ls.del(draftKey(t));const field=state.host?.querySelector('.vb2-composer-input');if(field){field.value='';field._init='';}state.busy=true;state.scrollNext=true;const controller=new AbortController();state.request=controller;state.streamRaw='';state.liveText='';
   if(!t.messages.length)t.title=q.replace(/^[/@]\w+\s*/,'').slice(0,90);const prior=t.messages.filter(m=>m.id!==options.retryUserId).slice(-8);const mentions=state.mentions||[];const userMessage=options.retryUserId?t.messages.find(m=>m.id===options.retryUserId):msg('user',{text:q,mentions,attachments:files.map(f=>f.name)});if(!options.retryUserId)t.messages.push(userMessage);
   state.step=W('Finding relevant board material…','正在查找画板相关材料……');draw();
   const previous=options.rewriteMessage||[...prior].reverse().find(m=>m.role==='assistant'&&m.sources?.length);
@@ -289,13 +348,17 @@ export function download(name,value,type='text/plain'){const a=document.createEl
 export async function copy(value){try{await navigator.clipboard.writeText(value);toast(W('Copied','已复制'));}catch{toast(W('Clipboard is unavailable. Select and copy the text.','剪贴板不可用，请选择文字后复制。'),'error');}}
 async function exportWord(d){try{download(d.title+'.docx',await makeDocx(d),'application/vnd.openxmlformats-officedocument.wordprocessingml.document');}catch(e){toast(e.message,'error');}}
 
-export function leaveConversationBoard(){state.request?.abort();state.request=null;state.busy=false;}
-const reconnectTimer=setInterval(async()=>{const t=state.thread;if(!t?.queued||state.busy||state.key!==contextKey()||!ownThread())return;try{await api.config();const queued=t.queued;delete t.queued;await saveThread(t);send(queued.q,{...queued.options,retryUserId:queued.messageId});}catch{/* leave the saved message queued until the service is reachable */}},7000);reconnectTimer.unref?.();
+export function leaveConversationBoard(){
+  closeConversationActions();state.request?.abort();state.unwatch();refreshId++;
+  Object.assign(state,{key:null,threads:[],thread:null,request:null,busy:false,loading:false,step:'',sources:[],draft:'',
+    queued:null,queuedOptions:null,search:'',shared:false,mentions:[],liveText:'',historyOpen:false,sideOpen:false,unwatch:()=>{}});
+}
+const reconnectTimer=setInterval(async()=>{const t=state.thread;if(!t?.queued||state.busy||state.key!==contextKey()||!ownThread())return;try{await api.config();if(t!==state.thread||!t.queued||state.busy||!ownsThread(t))return;const queued=t.queued;delete t.queued;await saveThread(t);if(t!==state.thread||state.busy||!ownsThread(t))return;send(queued.q,{...queued.options,retryUserId:queued.messageId});}catch{/* leave the saved message queued until the service is reachable */}},7000);reconnectTimer.unref?.();
 
 function chooseConversationModel(){const input=h('select.vb2-input',{'aria-label':W('Conversation model','本段对话模型')},h('option',{value:''},W('Automatic · workspace policy','自动 · 工作空间策略')),...(S.modelProviders||[]).filter(p=>p.status==='ok').flatMap(p=>p.models.filter(m=>m.textOutput).map(m=>h('option',{value:JSON.stringify({provider:p.id,model:m.id}),selected:state.thread.modelRoute?.provider===p.id&&state.thread.modelRoute?.model===m.id},p.name+' · '+m.id))));const t=state.thread;modal({title:W('Model for this conversation','这段对话使用的模型'),body:h('div.vb2-stack',{},input,h('p',{},W('Only this conversation changes. Workspace restrictions and budgets still apply.','仅影响这段对话，仍遵循工作空间限制与预算。'))),actions:[{label:W('Cancel','取消')},{label:W('Save','保存'),primary:true,onClick:()=>{if(t!==state.thread||!ownThread())return false;t.modelRoute=input.value?JSON.parse(input.value):null;persist();}}]});}
 
 function manageThread(t){
  if(!ownThread())return;
  const name=h('input.vb2-input',{value:t.title,maxlength:200,'aria-label':W('Conversation title','对话名称')}),mode=h('select.vb2-input',{'aria-label':W('Collaboration mode','协作方式')},...[['auto','Automatic · specialists by proposal','自动 · 按提议邀请岗位'],['coordinator','Coordinator only','只问统筹'],['review','Always pre-review answers · 1 extra call','回答总是独立预审 · 额外一次调用']].map(([id,en,zh])=>h('option',{value:id,selected:(t.collaborationMode||'auto')===id},W(en,zh))));
- modal({title:W('Manage conversation','管理对话'),body:h('div.vb2-stack',{},name,mode,button(W('Model for this conversation','这段对话使用的模型'),chooseConversationModel),S.repo?.kind==='cloud'?button(t.visibility==='team'?W('Make private','改为私有'):W('Share with team','分享给团队'),shareThread):null,h('p',{},W('Independent pre-review uses a different model family, follows the budget, and never approves an output for you.','独立预审使用不同模型家族，遵循预算，不会替你确认成果。'))),actions:[{label:W('Cancel','取消')},{label:W('Delete…','删除…'),onClick:()=>{modal({title:W('Delete this conversation permanently?','永久删除此对话？'),body:h('p',{},t.title),actions:[{label:W('Cancel','取消')},{label:W('Delete conversation','删除对话'),primary:true,onClick:async()=>{if(t!==state.thread||state.busy)return false;try{await deleteThread(t);state.threads=state.threads.filter(x=>x.id!==t.id);state.thread=state.threads[0]||addThread();draw();}catch(e){toast(e.message,'error');return false;}}}]});}},{label:W('Save title','保存名称'),primary:true,onClick:async()=>{if(!name.value.trim()||t!==state.thread)return false;t.title=name.value.trim();t.collaborationMode=mode.value;await persist();}}]});
+ modal({title:W('Manage conversation','管理对话'),body:h('div.vb2-stack',{},name,mode,button(W('Model for this conversation','这段对话使用的模型'),chooseConversationModel),S.repo?.kind==='cloud'?button(t.visibility==='team'?W('Make private','改为私有'):W('Share with team','分享给团队'),shareThread):null,h('p',{},W('Independent pre-review uses a different model family, follows the budget, and never approves an output for you.','独立预审使用不同模型家族，遵循预算，不会替你确认成果。'))),actions:[{label:W('Cancel','取消')},{label:W('Delete…','删除…'),onClick:()=>{modal({title:W('Delete this conversation permanently?','永久删除此对话？'),body:h('p',{},t.title),actions:[{label:W('Cancel','取消')},{label:W('Delete conversation','删除对话'),primary:true,onClick:async()=>{if(t!==state.thread||state.busy)return false;try{await deleteThread(t);state.threads=state.threads.filter(x=>x.id!==t.id);select(state.threads[0]||addThread());draw();}catch(e){toast(e.message,'error');return false;}}}]});}},{label:W('Save title','保存名称'),primary:true,onClick:async()=>{if(!name.value.trim()||t!==state.thread)return false;t.title=name.value.trim();t.collaborationMode=mode.value;await persist();}}]});
 }

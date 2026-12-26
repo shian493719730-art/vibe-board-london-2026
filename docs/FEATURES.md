@@ -1,4 +1,16 @@
-# Feature map · 11 December 2026
+# Feature map
+
+## Project conversation links · 26 December 2026 · development branch
+
+1. In **Chat**, choose **Link to project** on a conversation, or drag your own conversation onto a mini-board project. In the full **Canvas**, open **Link conversation** and drag or select a row. A conversation can appear in several projects.
+2. Open **Projects → project → Linked conversations** or use the same entry in the project room. Opening a reference checks access and resumes the existing thread ID. Unlinking leaves messages and drafts intact. Bookmarks accept direct HTTPS conversation links from ChatGPT, Claude and Gemini. They only open the original site. A manual project import is separate and makes the selected material project content.
+3. Choose **Hand off messages**, select the source messages and one of your other conversations, then inspect the target ID, audience and complete draft. **Add to draft** preserves existing text and does not send anything. A changed draft requires a fresh preview. The composer limit is 8,000 UTF-16 code units including source metadata. Attachments are excluded.
+
+Owners and editors can make these changes. References, draft text and the last 100 draft handoff records are stored in this browser, scoped by storage mode, board and account. They are excluded from the shared board. They can be lost if site storage is cleared. Use separate browser profiles on shared devices. Cloud checks require current membership and an accessible conversation. Existing cloud history queries cover the latest 200 threads and are subject to server row limits.
+
+See [reference tests](../tests/conversation-links.test.mjs) and [UI regression tests](../tests/conversation-ui.test.mjs). No consumer-platform history synchronization or message delivery is claimed. The [selected Codex connection](COMPUTER.md) has separate permissions.
+
+## Earlier feature map · 11 December 2026
 
 All 43 requested entries have application implementations. Evidence below distinguishes real service checks, isolated fixtures, unit checks and unverified external configuration. The complete real-job acceptance is still pending selected-thread authorization.
 

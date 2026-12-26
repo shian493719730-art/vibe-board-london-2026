@@ -48,6 +48,7 @@ function render() {
     edit && linksFrom(p.id).length ? h('button.btn.primary', { type: 'button', tip: '沿连线把确认过的成果、摘要和附件交给下游项目，交接前可以预览', onclick: () => pickDownstream(p) }, icon('baton', 16), '交给下游') : null);
 
   const left = h('div.room-left', {},
+    h('button.btn',{type:'button',onclick:()=>{closeRoom();S.projectTab='linked';S.navigate('project',p.id);}},icon('chat',16),S.lang==='en'?'Linked conversations':'关联会话'),
     h('label.lbl', { for: 'brief' }, '项目说明'),
     h('textarea.textarea', { id: 'brief', rows: 7, 'data-keep': 'brief', readOnly: !edit, tip: '需求、背景和约束。AI 岗位运行时会读取这里，离开输入框后保存', placeholder: '写下需求、背景、约束。AI 岗位会读取这里。', value: p.brief || '',
       onchange: (e) => commit(() => { item(p.id).brief = e.target.value; }) }),

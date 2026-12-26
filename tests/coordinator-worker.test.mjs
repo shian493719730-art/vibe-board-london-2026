@@ -1,6 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {build} from 'esbuild';
 import {readSSE} from '../shared/stream.js';
-const compiled=await build({entryPoints:[new URL('../src/index.js',import.meta.url).pathname],write:false,bundle:true,format:'esm',platform:'node',logLevel:'silent'});
+import {fileURLToPath} from 'node:url';
+const compiled=await build({entryPoints:[fileURLToPath(new URL('../src/index.js',import.meta.url))],write:false,bundle:true,format:'esm',platform:'node',logLevel:'silent'});
 const worker=(await import('data:text/javascript;base64,'+Buffer.from(compiled.outputFiles[0].text).toString('base64'))).default;
 const env={SUPABASE_URL:'https://fixture.invalid',SUPABASE_PUBLISHABLE_KEY:'fixture-public-key',MODEL_POLICY_SIGNING_KEY:'fictional-signing-key',MODEL_KEYS_JSON:JSON.stringify({'official-openai':'fictional-key'})};
 const board='00000000-0000-4000-8000-000000000001';

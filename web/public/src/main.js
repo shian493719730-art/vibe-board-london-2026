@@ -1,4 +1,5 @@
-import {projectPage} from './project-page.js';
+import {boardConversationButton,closeConversationActions} from './linked-conversations.js';
+import {projectPage,projectTabName} from './project-page.js';
 import {watchSharedActivity} from './live-activity.js';
 import {loadPersonalSettings,preferences,personalSettings,skills,notificationsVisible} from './first-steps.js';
 import {commentaryDialog,presentation,sharingDialog,dailyTheatre} from './board-experience.js';
@@ -69,7 +70,7 @@ function layout() {
   $.drawer = h('aside.drawer', { hidden: true, 'aria-label': '侧栏' });
   $.page = h('div.page-view', { hidden: true });
   $.alt = h('div.alt-host', { hidden: true });
-  $.viewSwitch = h('div.view-switch', { role: 'tablist', 'aria-label': '画板视图' });
+  $.viewSwitch = h('div.view-switch', { role: 'group', 'aria-label': '画板视图' });
   $.boardView.append($.banner, $.drawer, $.alt, $.viewSwitch);
   $.main.append($.boardView, $.page);
   $.body.append($.top, $.main);
@@ -101,7 +102,7 @@ function setBoardView(v) {
 }
 function renderViewSwitch() {
   const cur=S.boardView||'canvas';
-  clear($.viewSwitch,ALT_VIEWS.map(v=>h(`button.vs-btn${cur===v.id?'.on':''}`,{type:'button',role:'tab','aria-selected':cur===v.id?'true':'false',tip:v.tip,onclick:()=>setBoardView(v.id)},({subway:W('Subway','线路图'),story:W('Story','故事板'),people:W('People','人员泳道')}[v.id]||v.name))),
+  clear($.viewSwitch,cur==='canvas'&&!S.displayMode?boardConversationButton():null,ALT_VIEWS.map(v=>h(`button.vs-btn${cur===v.id?'.on':''}`,{type:'button','aria-pressed':cur===v.id?'true':'false',tip:v.tip,onclick:()=>setBoardView(v.id)},({subway:W('Subway','线路图'),story:W('Story','故事板'),people:W('People','人员泳道')}[v.id]||v.name))),
     button([icon('book',14),W('Reading','阅读')],()=>{S.reading=!S.reading;setTool('select');renderBoard();renderViewSwitch();},S.reading?'selected':'ghost'),
     button([icon('link',14),W('Path','路径')],()=>{S.pathFocus=!S.pathFocus;renderBoard();renderViewSwitch();},S.pathFocus?'selected':'ghost'),
     button(W('Mine','与我有关'),()=>{S.onlyMine=!S.onlyMine;renderAlt();renderViewSwitch();},S.onlyMine?'selected':'ghost'),button(W('Tour','导览'),()=>startBoardTour(focusItem),'ghost'),button(W('Explain','讲解'),commentaryDialog,'ghost'),button(W('Present','演示'),()=>presentation(focusItem),'ghost'),button(W('Replay','回放'),()=>dailyTheatre(focusItem),'ghost'),button(W('Share view','分享视角'),sharingDialog,'ghost'),button(icon('link',14),copyViewLink,'icon',{'aria-label':W('Copy this view link','复制当前视角链接')}));
@@ -145,14 +146,14 @@ function go(view, ...args) {
   else if (view === 'auth') clear($.page, authView());
   else if (view === 'models') clear($.page, modelsView(go));
   else if (view === 'guide') clear($.page, guideView(...args));
-  if (view === 'board') { renderAlt(); renderViewSwitch(); renderDrawer();if(S.needsBoardFit){S.needsBoardFit=false;requestAnimationFrame(()=>requestAnimationFrame(fit));} }
+  if (view === 'board') { clear($.page);renderAlt(); renderViewSwitch(); renderDrawer();if(S.needsBoardFit){S.needsBoardFit=false;requestAnimationFrame(()=>requestAnimationFrame(fit));} }
   renderTop();
   emit('view');
 }
 setGo(go);
 
 function workspaceCallbacks() {
-  return {go,openBoard:async id=>{S.boards=await S.repo.listBoards();await switchBoard(id);},focus:id=>{go('board');setTimeout(()=>focusItem(id),40);},search:()=>globalSearch(workspaceCallbacks()),computer:()=>openComputer(async id=>{S.boards=await S.repo.listBoards();await switchBoard(id);}),
+  return {go,renderTop,openBoard:async id=>{S.boards=await S.repo.listBoards();await switchBoard(id);},focus:id=>{go('board');setTimeout(()=>focusItem(id),40);},search:()=>globalSearch(workspaceCallbacks()),computer:()=>openComputer(async id=>{S.boards=await S.repo.listBoards();await switchBoard(id);}),
     language:()=>{setLang(S.lang==='en'?'zh':'en');location.reload();},theme:toggleTheme};
 }
 function renderTop() {
@@ -168,13 +169,13 @@ function renderTop() {
     ...nav.filter(([id])=>(id!=='management'||S.board?.role==='owner')&&(!preferences().beginner||['chat','inbox','onboarding'].includes(id)||(id==='projects'&&skills().contribute)||(id==='knowledge'&&skills().source))).map(([id,name,ic])=>button([icon(ic,18),h('span',{},name),id==='inbox'&&pending?pill(pending,'blue'):null],()=>go(id),selected===id?'nav selected':'nav',{'data-nav':id})),
     h('div.vb2-sidebar-foot',{},h('div.vb2-divider'),preferences().beginner?null:button([icon('spark',18),W('Getting started','新人上手')],()=>go('onboarding'),'nav'),button([icon('help',18),W('Help & shortcuts','帮助与快捷键')],()=>openPalette(commands),'nav'),h('div.vb2-account',{},h('span.vb2-avatar',{},S.user?.email?.[0]?.toUpperCase()||'V'),h('div',{},h('strong',{},S.user?.email?.split('@')[0]||W('Personal workspace','个人工作空间')),h('small.vb2-muted',{},cloudMode?'Supabase · '+roleName(b?.role||'reviewer'):W('Saved on this device','本机保存'))))));
   const title=nav.find(([id])=>id===selected)?.[1]||W('Workspace','工作空间');
-  clear($.top,h('span.vb2-breadcrumb',{},h('span',{'data-user-content':true},b?.name||'Vibe Board'),' › ',h('b',{},S.view==='project'?(item(S.projectId)?.title||title)+' › '+(S.projectTab||W('Overview','概览')):S.view==='board'?W('Board','画板'):title)),
+  clear($.top,h('span.vb2-breadcrumb',{},h('span',{'data-user-content':true},b?.name||'Vibe Board'),' › ',h('b',{},S.view==='project'?(item(S.projectId)?.title||title)+' › '+projectTabName():S.view==='board'?W('Board','画板'):title)),
     button([icon('analyst',16),h('span',{},W('Search projects, conversations, people','搜索项目、对话、成员')),h('kbd',{},navigator.platform?.includes('Mac')?'⌘K':'Ctrl K')],()=>globalSearch(workspaceCallbacks()),'global-search'),
     S.view==='board'?button([icon('chat',16),W('Discussion','讨论')],()=>openDrawer(S.drawer==='discuss'?null:'discuss'),'ghost'):null,
     S.view==='board'?button([icon('team',16),W('Team','团队')],()=>openDrawer(S.drawer==='team'?null:'team'),'ghost'):null,
     b&&cloudMode?h('span.vb2-sync',{},'v'+b.version+(S.dirty?' · '+W('Draft','草稿'):' · '+W('Synced','已同步'))):null,
     b&&cloudMode&&canEdit()?button(W('Publish','发布'),openPublish,'primary',{disabled:!S.dirty}):null,
-    button(W('中文','EN'),workspaceCallbacks().language,'icon',{'aria-label':W('Switch to Chinese','切换为英文')}),
+    button(W('中文','EN'),workspaceCallbacks().language,'icon',{'aria-label':W('中文 · Switch to Chinese','EN · 切换为英文')}),
     button([icon('bell',18),unread?pill(unread,'blue'):null],async()=>{const {notificationCenter}=await import('./team-tools.js');notificationCenter(workspaceCallbacks());},'icon',{'aria-label':W('Inbox notifications','收件箱通知')}),
     S.user?button(h('span.vb2-avatar',{},S.user.email?.[0]?.toUpperCase()),e=>menu(e.currentTarget,[{label:W('Personal settings','个人设置'),onClick:()=>personalSettings(workspaceCallbacks())},{label:W('Access & sign out','授权与退出'),onClick:()=>go('auth')},{label:W('Getting started','新人上手'),onClick:()=>go('onboarding')},{label:W('Help & shortcuts','帮助与快捷键'),onClick:()=>globalSearch(workspaceCallbacks())}]),'avatar-button',{'aria-label':W('Account & access','账号与授权')}):button(W('Sign in','登录'),()=>openLogin(),'small'));
 }
@@ -378,12 +379,14 @@ const realtime = {
   },
   async onMembers() {
     if (!S.board) return;
-    const list = await S.repo.listBoards().catch(() => null);
-    if (!list) return;
+    const board=S.board,repo=S.repo;
+    const list = await repo.listBoards().catch(() => null);
+    if (!list||S.board!==board||S.repo!==repo) return;
     S.boards = list;
     const me = list.find((b) => b.id === S.board.id);
     if (!me) {
       const name = S.board.name;
+      leaveConversationBoard();
       unsub();
       S.board = null;
       resetDoc(EMPTY_DOC());
@@ -395,7 +398,8 @@ const realtime = {
       return;
     }
     if (me.role !== S.board.role) {
-      S.board.role = me.role;
+      closeConversationActions();S.board.role = me.role;
+      if(S.view==='chat'||S.view==='project')go(S.view);
       toast(`你的权限已变为${roleName(me.role)}`);
       renderBoard(); renderTop();
     }
@@ -590,6 +594,7 @@ function commands() {
 
 // ---------- 快捷键 ----------
 function keys(e) {
+  if(e.isComposing||e.keyCode===229||document.querySelector('.vb-links-modal'))return;
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && !paletteOpen()) { e.preventDefault(); globalSearch(workspaceCallbacks()); return; }
   if (paletteOpen()) return;
   if (isTyping(e) || document.querySelector('.modal-wrap, .popover')) return;
@@ -708,7 +713,7 @@ async function start() {
     cloud.onAuth(async (user) => {
       if (first) { first = false; return; }
       if ((user?.id || null) === (S.user?.id || null)) return;
-      S.user = user;
+      leaveConversationBoard();S.user = user;
       await enterSpace();
     });
   }
